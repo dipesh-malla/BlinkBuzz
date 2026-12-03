@@ -5,8 +5,9 @@ import Logo from '../components/Logo';
 import SettingsEditor from '../admin/SettingsEditor';
 import ListEditor from '../admin/ListEditor';
 import MessagesView from '../admin/MessagesView';
+import EmailSettings from '../admin/EmailSettings';
 
-const tabs = ['Messages', 'Site', 'Services', 'Projects', 'Team'] as const;
+const tabs = ['Messages', 'Site', 'Services', 'Projects', 'Team', 'Email'] as const;
 type Tab = (typeof tabs)[number];
 
 export default function Admin() {
@@ -77,6 +78,7 @@ export default function Admin() {
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         {tab === 'Messages' && <MessagesView />}
         {tab === 'Site' && <SettingsEditor />}
+        {tab === 'Email' && <EmailSettings />}
         {tab === 'Services' && (
           <ListEditor
             table="services"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase, supabaseReady } from './supabase';
 import type { Project, Service, Settings, TeamMember } from './types';
 
@@ -36,6 +36,12 @@ export const fallbackSettings: Settings = {
   socials: {},
   stats: [],
   hero_image_url: null,
+  logo_url: null,
+  logo_dark_url: null,
+  wordmark_left: 'BLINK',
+  wordmark_right: 'BUZZ',
+  site_title: 'BlinkBuzz · Creative digital agency',
+  footer_tagline: 'A creative digital agency for individuals, startups and businesses.',
 };
 
 export const fallbackProjects: Project[] = [
@@ -60,40 +66,59 @@ export type SiteContent = {
   projects: Project[];
   team: TeamMember[];
   loading: boolean;
+  reload: () => void;
 };
 
-export function useSiteContent(): SiteContent {
-  const [state, setState] = useState<SiteContent>({
-    settings: fallbackSettings,
-    services: fallbackServices,
-    projects: fallbackProjects,
-    team: [],
-    loading: supabaseReady,
-  });
+const initial: SiteContent = {
+  settings: fallbackSettings,
+  services: fallbackServices,
+  projects: fallbackProjects,
+  team: [],
+  loading: supabaseReady,
+  reload: () => {},
+};
 
-  useEffect(() => {
+const Ctx = createContext<SiteContent>(initial);
+
+/** Loads site content once and shares it with every page (home, admin header, logo). */
+export function SiteProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<Omit<SiteContent, 'reload'>>(initial);
+
+  const load = useCallback(async () => {
     if (!supabaseReady) return;
-    let alive = true;
-    (async () => {
-      const [s, sv, p, t] = await Promise.all([
-        supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
-        supabase.from('services').select('*').eq('published', true).order('sort_order'),
-        supabase.from('projects').select('*').eq('published', true).order('sort_order'),
-        supabase.from('team_members').select('*').eq('published', true).order('sort_order'),
-      ]);
-      if (!alive) return;
-      setState({
-        settings: s.data ? { ...fallbackSettings, ...(s.data as Settings) } : fallbackSettings,
-        services: sv.data?.length ? (sv.data as Service[]).map((x) => ({ ...x, items: x.items ?? [] })) : fallbackServices,
-        projects: p.error ? fallbackProjects : ((p.data as Project[] | null) ?? []),
-        team: (t.data as TeamMember[] | null) ?? [],
-        loading: false,
-      });
-    })();
-    return () => {
-      alive = false;
-    };
+    const [s, sv, p, t] = await Promise.all([
+      supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
+      supabase.from('services').select('*').eq('published', true).order('sort_order'),
+      supabase.from('projects').select('*').eq('published', true).order('sort_order'),
+      supabase.from('team_members').select('*').eq('published', true).order('sort_order'),
+    ]);
+    setState({
+      settings: s.data ? { ...fallbackSettings, ...(s.data as Settings) } : fallbackSettings,
+      services: sv.data?.length ? (sv.data as Service[]).map((x) => ({ ...x, items: x.items ?? [] })) : fallbackServices,
+      projects: p.error ? fallbackProjects : ((p.data as Project[] | null) ?? []),
+      team: (t.data as TeamMember[] | null) ?? [],
+      loading: false,
+    });
   }, []);
 
-  return state;
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // keep the browser tab title and icon in step with the brand settings
+  useEffect(() => {
+    const st = state.settings;
+    if (!location.pathname.startsWith('/admin')) document.title = st.site_title || 'BlinkBuzz';
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon && st.logo_url) {
+      icon.href = st.logo_url;
+      icon.type = '';
+    }
+  }, [state.settings]);
+
+  return createElement(Ctx.Provider, { value: { ...state, reload: load } }, children);
+}
+
+export function useSiteContent(): SiteContent {
+  return useContext(Ctx);
 }

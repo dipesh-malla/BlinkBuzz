@@ -42,7 +42,7 @@ export default function Contact({ s, services, projects }: { s: Settings; servic
           <div className="grid gap-12 md:grid-cols-12">
             <div className="md:col-span-4">
               <Logo />
-              <p className="mt-5 max-w-xs text-sm leading-relaxed">A creative digital agency for individuals, startups and businesses.</p>
+              <p className="mt-5 max-w-xs text-sm leading-relaxed">{s.footer_tagline}</p>
             </div>
             <nav className="md:col-span-4" aria-label="Services">
               <p className="text-sm font-semibold text-ivory">Services</p>

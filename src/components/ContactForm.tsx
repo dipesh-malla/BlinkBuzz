@@ -33,7 +33,9 @@ export default function ContactForm({ email, services = [] }: { email: string; s
       return;
     }
     setStatus('sending');
+    const id = crypto.randomUUID();
     const { error } = await supabase.from('messages').insert({
+      id,
       name: String(data.get('name') ?? '').trim(),
       email: String(data.get('email') ?? '').trim(),
       subject: String(data.get('subject') ?? '').trim(),
@@ -44,6 +46,8 @@ export default function ContactForm({ email, services = [] }: { email: string; s
       setError(`Your message didn't send. Try again, or email ${email}.`);
       return;
     }
+    // email the team; the message is already saved, so a mail hiccup doesn't lose it
+    supabase.functions.invoke('notify', { body: { kind: 'message', id } }).catch(() => {});
     form.reset();
     setStatus('sent');
   }

@@ -18,6 +18,12 @@ export type Settings = {
   socials: Socials;
   stats: Stat[];
   hero_image_url: string | null;
+  logo_url: string | null;
+  logo_dark_url: string | null;
+  wordmark_left: string;
+  wordmark_right: string;
+  site_title: string;
+  footer_tagline: string;
 };
 
 export type Service = {
