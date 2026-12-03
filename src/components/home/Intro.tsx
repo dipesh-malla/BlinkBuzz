@@ -9,7 +9,7 @@ const questions = [
 
 export default function Intro({ s }: { s: Settings }) {
   return (
-    <section id="about" className="relative scroll-mt-20">
+    <section className="relative">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="relative border-l border-citrus pb-28 pl-8 sm:pb-36 sm:pl-14">
           <span className="absolute -left-[5px] top-0 h-2.5 w-2.5 rounded-full bg-citrus" aria-hidden="true" />
@@ -35,7 +35,7 @@ export default function Intro({ s }: { s: Settings }) {
           </div>
 
           <p className="mt-16 max-w-2xl text-lg leading-relaxed text-forest/70 lg:mt-20">
-            Design, engineering and testing sit in one team at BlinkBuzz, not three handovers. That's why everything below comes from the same people.
+            Research tells you what to build, development builds it, and design shapes how people use it. At BlinkBuzz they sit in one team, not three handovers.
           </p>
         </div>
       </div>

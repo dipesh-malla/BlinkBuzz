@@ -1,43 +1,42 @@
 /** Homepage copy that isn't stored in Supabase. Edit here and redeploy. */
 
-export const disciplines = ['Design', 'Development', 'Branding', 'Digital growth'];
+export const disciplines = ['Research', 'Development', 'Design', 'Branding'];
 
-export type Audience = {
-  key: string;
-  name: string;
-  line: string;
-  detail: string;
-  services: string[]; // service titles, matched against Supabase
-};
+export type Audience = { key: string; name: string; line: string; detail: string; services: string[]; cta: { label: string; to: string } };
 
+/** The document's personas (section 5), each pointed at the services that fit them. */
 export const audiences: Audience[] = [
   {
-    key: 'individuals',
-    name: 'Individuals',
-    line: 'A personal site, a portfolio, or the idea you keep thinking about.',
-    detail: 'We help freelancers, creators and professionals look credible online and build the side project that finally ships.',
-    services: ['Web Development', 'Graphic & Brand Identity Design', 'SEO & Website Optimization'],
-  },
-  {
     key: 'startups',
-    name: 'Startups',
-    line: 'From brand and MVP to a product you can put in front of investors.',
-    detail: 'Name, identity, a first version that works and the testing to trust it on launch day.',
-    services: ['Graphic & Brand Identity Design', 'UI/UX & Product Design', 'Software & Mobile App Development', 'Software Testing & Quality Assurance'],
+    name: 'Startup founders',
+    line: 'Take an idea through research, build and design with one team.',
+    detail: 'Check the idea is worth building, ship a first version people can use, and look credible from day one.',
+    services: ['research-and-development', 'product-development', 'product-design', 'graphic-and-brand-design'],
+    cta: { label: 'Ask for a quote', to: '/quote' },
   },
   {
-    key: 'businesses',
-    name: 'Businesses',
-    line: 'Websites, internal software and the search visibility to grow.',
-    detail: 'Replace spreadsheets with software, refresh a dated website, or get found by the customers already searching for you.',
-    services: ['Web Development', 'Software & Mobile App Development', 'SEO & Website Optimization', 'Website Maintenance & Technical Support'],
+    key: 'companies',
+    name: 'Businesses and managers',
+    line: 'A research or analytics partner, or software that fits how you work.',
+    detail: 'Market research, dashboards from your own data, internal tools, and websites that bring in enquiries.',
+    services: ['research-and-development', 'software-and-mobile-apps', 'web-development'],
+    cta: { label: 'Request a proposal', to: '/quote' },
   },
   {
-    key: 'organizations',
-    name: 'Organizations',
-    line: 'Custom platforms, quality assurance and support that lasts.',
-    detail: 'Schools, NGOs and institutions get portals and systems built carefully, tested properly and looked after after launch.',
-    services: ['Software & Mobile App Development', 'Software Testing & Quality Assurance', 'Website Maintenance & Technical Support'],
+    key: 'product',
+    name: 'Product and design leads',
+    line: 'UI/UX and product design support that developers can build from.',
+    detail: 'Research, flows, prototypes and design systems, handed over in files your developers can open.',
+    services: ['product-design', 'ui-ux-design'],
+    cta: { label: 'See our design work', to: '/portfolio' },
+  },
+  {
+    key: 'people',
+    name: 'Students and collaborators',
+    line: 'Graduates, freelancers and partner agencies who want to work with us.',
+    detail: 'We started as classmates. If you build, research or design and want to join a project, we want to hear from you.',
+    services: [],
+    cta: { label: 'Careers and collaboration', to: '/careers' },
   },
 ];
 

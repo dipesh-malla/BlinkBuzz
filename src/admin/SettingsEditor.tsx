@@ -1,166 +1,129 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useSiteContent } from '../lib/content';
-import type { Settings } from '../lib/types';
-import ImageField from './ImageField';
+import type { NamedText, Settings } from '../lib/types';
+import { Card, Toggle } from './kit';
 
-type F = { key: keyof Settings; label: string; area?: boolean; help?: string };
+type K = keyof Settings;
 
-const groups: { title: string; note?: string; fields: F[] }[] = [
-  {
-    title: 'Company',
-    fields: [
-      { key: 'company_name', label: 'Company name', help: 'Used for screen readers and as the sender name in places.' },
-      { key: 'legal_name', label: 'Registered name', help: 'Shown in the footer copyright.' },
-      { key: 'site_title', label: 'Browser tab title', help: 'Also what Google shows as the page title.' },
-      { key: 'footer_tagline', label: 'Footer tagline', area: true },
-    ],
-  },
-  {
-    title: 'Hero',
-    fields: [
-      { key: 'hero_kicker', label: 'Small line above the headline' },
-      { key: 'hero_title', label: 'Headline', help: 'Each sentence goes on its own line; the second is shown lighter.' },
-      { key: 'hero_subtitle', label: 'Intro', area: true },
-    ],
-  },
-  {
-    title: 'Intro and Why BlinkBuzz',
-    fields: [
-      { key: 'about_title', label: 'Intro statement' },
-      { key: 'mission', label: 'Why BlinkBuzz (centre line)', area: true },
-    ],
-  },
-  {
-    title: 'Contact details',
-    fields: [
-      { key: 'email', label: 'Public email' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'address', label: 'City / address' },
-    ],
-  },
-];
-
-function Section({ title, children, note }: { title: string; children: React.ReactNode; note?: string }) {
-  return (
-    <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-forest/5 sm:p-8">
-      <h3 className="font-display text-xl font-semibold">{title}</h3>
-      {note && <p className="mt-1 text-sm text-moss">{note}</p>}
-      <div className="mt-6 space-y-5">{children}</div>
-    </section>
-  );
-}
-
+/** Admin → Content: everything on the pages that isn't a list (home text, story, careers, legal, contact). */
 export default function SettingsEditor() {
   const { reload } = useSiteContent();
   const [s, setS] = useState<Settings | null>(null);
+  const [saved, setSaved] = useState('');
   const [msg, setMsg] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.from('site_settings').select('*').eq('id', 1).single().then(({ data }) => setS(data as Settings));
+    supabase.from('site_settings').select('*').eq('id', 1).single().then(({ data }) => {
+      setS(data as Settings);
+      setSaved(JSON.stringify(data));
+    });
   }, []);
 
   if (!s) return <p className="text-moss">Loading…</p>;
-  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS({ ...s, [k]: v });
+  const set = <T extends K>(k: T, v: Settings[T]) => setS({ ...s, [k]: v });
+  const dirty = JSON.stringify(s) !== saved;
 
   async function save() {
-    if (!s) return;
-    setSaving(true);
-    const { id: _id, ...patch } = s;
+    setBusy(true);
+    const { id: _id, ...patch } = s!;
     void _id;
     const { error } = await supabase.from('site_settings').update(patch).eq('id', 1);
-    setSaving(false);
-    setMsg(error ? error.message : 'Saved. The site shows the changes now.');
-    if (!error) reload();
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    setSaved(JSON.stringify(s));
+    setMsg('Saved. Live for every visitor.');
+    reload();
   }
 
-  const ink = '#14251D';
+  const input = (k: K, label: string, help?: string) => (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      <input className="field" value={String(s[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} />
+      {help && <span className="mt-1 block text-xs text-moss">{help}</span>}
+    </label>
+  );
+  const area = (k: K, label: string, rows = 3, help?: ReactNode, mono = false) => (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      <textarea className={`field ${mono ? 'font-mono text-sm' : ''}`} rows={rows} value={String(s[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} />
+      {help && <span className="mt-1 block text-xs text-moss">{help}</span>}
+    </label>
+  );
+  const md = <>Markdown: ## heading, **bold**, - list, [text](https://link).</>;
+  const values = s.values_list ?? [];
+  const setValue = (i: number, k: keyof NamedText, v: string) => set('values_list', values.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
 
   return (
-    <div className="max-w-3xl space-y-6 pb-24">
-      <h2 className="font-display text-3xl font-bold">Site content</h2>
+    <div className="max-w-4xl space-y-6 pb-24">
+      <div>
+        <h2 className="font-display text-3xl font-bold">Content</h2>
+        <p className="mt-1 text-sm text-moss">Page text. Services, work, articles and team have their own tabs; logo and name are under Brand.</p>
+      </div>
 
-      <Section title="Brand" note="Logo and wordmark used in the header, footer, admin and browser tab.">
-        {/* live preview on both backgrounds */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(['light', 'dark'] as const).map((tone) => {
-            const img = tone === 'dark' ? s.logo_dark_url || s.logo_url : s.logo_url;
-            const c = tone === 'dark' ? '#F5F3EC' : ink;
-            return (
-              <div key={tone} className={`flex h-20 items-center gap-2.5 rounded-2xl px-5 ${tone === 'dark' ? 'bg-forest' : 'bg-ivory'}`}>
-                {img ? (
-                  <img src={img} alt="" className="h-9 w-auto max-w-[160px] object-contain" />
-                ) : (
-                  <svg viewBox="0 0 24 30" className="h-8 w-auto" fill="none" aria-hidden="true">
-                    <rect x="3.6" y="0" width="4.8" height="16" fill={c} />
-                    <path d="M6 2.4H11.4C15.3 2.4 17.6 4.8 17.6 7.7C17.6 10.6 15.6 12.8 12.6 12.8" stroke={c} strokeWidth="4.8" />
-                    <circle cx="13" cy="19.8" r="7" stroke={c} strokeWidth="4.8" />
-                    <circle cx="13" cy="19.8" r="2.2" fill="#F28A3D" />
-                  </svg>
-                )}
-                <span className="font-display text-lg font-bold tracking-[0.14em]">
-                  <span className="text-citrus">{s.wordmark_left}</span> <span style={{ color: c }}>{s.wordmark_right}</span>
-                </span>
-              </div>
-            );
-          })}
+      <Card title="Home page">
+        <div className="space-y-5">
+          {input('hero_kicker', 'Small line above the headline')}
+          {input('hero_title', 'Headline', 'Each sentence goes on its own line; the second is shown lighter.')}
+          {area('hero_subtitle', 'Value proposition (one or two sentences)', 2)}
+          {input('about_title', 'Intro statement')}
+          {area('mission', 'Why BlinkBuzz line', 2)}
         </div>
+      </Card>
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium">Logo image</span>
-          <ImageField value={s.logo_url} onChange={(v) => set('logo_url', v)} folder="brand" />
-          <span className="mt-1 block text-xs text-moss">PNG or SVG with a transparent background works best. Leave empty to use the built-in “B” mark. Also used as the browser tab icon.</span>
+      <Card title="About: our story" note="The founding story, from the classroom to the business room. Founders and team are edited in the Team tab.">
+        <div className="space-y-5">
+          {input('story_title', 'Story headline')}
+          {area('story_body', 'The story', 12, md, true)}
+          <div>
+            <span className="mb-2 block text-sm font-medium">Values</span>
+            <div className="space-y-2">
+              {values.map((v, i) => (
+                <div key={i} className="flex flex-col gap-2 rounded-xl bg-ivory p-2 sm:flex-row">
+                  <input className="field flex-1 py-2 text-sm" placeholder="Value" value={v.name} onChange={(e) => setValue(i, 'name', e.target.value)} />
+                  <input className="field flex-[2] py-2 text-sm" placeholder="What it means in practice" value={v.text} onChange={(e) => setValue(i, 'text', e.target.value)} />
+                  <button type="button" onClick={() => set('values_list', values.filter((_, j) => j !== i))} className="px-2 text-red-700" aria-label="Remove value">✕</button>
+                </div>
+              ))}
+              <button type="button" className="text-sm font-semibold text-citrus-dark" onClick={() => set('values_list', [...values, { name: '', text: '' }])}>+ Add value</button>
+            </div>
+          </div>
         </div>
-        <div>
-          <span className="mb-1.5 block text-sm font-medium">Logo for dark backgrounds (optional)</span>
-          <ImageField value={s.logo_dark_url} onChange={(v) => set('logo_dark_url', v)} folder="brand" />
-          <span className="mt-1 block text-xs text-moss">A light version for the footer and mobile menu. If empty, the main logo is used.</span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Wordmark, orange part</span>
-            <input className="field" value={s.wordmark_left} onChange={(e) => set('wordmark_left', e.target.value)} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">Wordmark, second part</span>
-            <input className="field" value={s.wordmark_right} onChange={(e) => set('wordmark_right', e.target.value)} />
-          </label>
-        </div>
-        <p className="text-xs text-moss">If your logo image already contains the name, clear both wordmark boxes.</p>
-      </Section>
+      </Card>
 
-      {groups.map((g) => (
-        <Section key={g.title} title={g.title}>
-          {g.fields.map((f) => (
-            <label key={f.key} className="block">
-              <span className="mb-1.5 block text-sm font-medium">{f.label}</span>
-              {f.area ? (
-                <textarea className="field" rows={3} value={String(s[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value as never)} />
-              ) : (
-                <input className="field" value={String(s[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value as never)} />
-              )}
-              {f.help && <span className="mt-1 block text-xs text-moss">{f.help}</span>}
-            </label>
+      <Card title="Careers and collaboration">
+        <div className="space-y-5">
+          <div className="rounded-2xl bg-ivory p-4"><Toggle on={s.careers_open} onChange={(v) => set('careers_open', v)} title="We have open roles" hint="Changes the intro on the Careers page. List the roles in the text below." /></div>
+          {area('careers_body', 'Careers page text', 8, md, true)}
+        </div>
+      </Card>
+
+      <Card title="Legal pages" note="Linked from the footer and every form. Have them checked before launch; the drafts are a starting point, not legal advice.">
+        <div className="space-y-5">
+          {area('privacy_body', 'Privacy policy', 14, md, true)}
+          {area('terms_body', 'Terms of use', 10, md, true)}
+        </div>
+      </Card>
+
+      <Card title="Contact details">
+        <div className="grid gap-5 sm:grid-cols-2">
+          {input('email', 'Public email')}
+          {input('phone', 'Phone')}
+          {input('address', 'Address')}
+          {input('legal_name', 'Registered company name')}
+        </div>
+        <div className="mt-5 space-y-3">
+          <span className="block text-sm font-medium">Social links</span>
+          {['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'].map((k) => (
+            <input key={k} className="field" type="url" placeholder={`${k[0].toUpperCase()}${k.slice(1)} URL`} value={s.socials?.[k] ?? ''} onChange={(e) => set('socials', { ...s.socials, [k]: e.target.value })} />
           ))}
-          {g.title === 'Intro and Why BlinkBuzz' && (
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">Intro closing line</span>
-              <textarea className="field" rows={3} value={s.about_body} onChange={(e) => set('about_body', e.target.value)} />
-            </label>
-          )}
-        </Section>
-      ))}
-
-      <Section title="Social links">
-        {['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'].map((k) => (
-          <input key={k} className="field" type="url" placeholder={`${k[0].toUpperCase()}${k.slice(1)} URL`} value={s.socials?.[k] ?? ''} onChange={(e) => set('socials', { ...s.socials, [k]: e.target.value })} />
-        ))}
-      </Section>
+        </div>
+      </Card>
 
       <div className="sticky bottom-4 flex items-center gap-4 rounded-full bg-forest p-2 pl-6 text-ivory shadow-xl">
-        <p className="flex-1 text-sm text-ivory/80">{msg || 'Changes go live as soon as you save.'}</p>
-        <button onClick={save} disabled={saving} className="rounded-full bg-citrus px-6 py-3 font-semibold text-forest hover:bg-citrus-dark disabled:opacity-60">{saving ? 'Saving…' : 'Save changes'}</button>
+        <p className="flex-1 text-sm text-ivory/80">{dirty ? 'You have unsaved changes.' : msg || 'Changes go live when you save.'}</p>
+        <button onClick={save} disabled={!dirty || busy} className="rounded-full bg-citrus px-6 py-3 font-semibold text-forest hover:bg-citrus-dark disabled:opacity-50">{busy ? 'Saving…' : 'Save changes'}</button>
       </div>
     </div>
   );

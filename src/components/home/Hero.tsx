@@ -1,11 +1,13 @@
+import { Link } from 'react-router-dom';
 import HeroMark from './HeroMark';
+import { QuoteButton } from '../ui';
 import { disciplines } from '../../content/home';
 import type { Settings } from '../../lib/types';
 
 export default function Hero({ s }: { s: Settings }) {
   const [first, ...rest] = s.hero_title.split(/(?<=\.)\s+/);
   return (
-    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
+    <section className="relative overflow-hidden pt-28 sm:pt-32">
       <div className="mx-auto grid max-w-[1240px] items-center gap-6 px-5 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-4">
         <div className="relative z-10 py-6 lg:py-16">
           <p className="rise text-[15px] text-moss">{s.hero_kicker}</p>
@@ -15,15 +17,10 @@ export default function Hero({ s }: { s: Settings }) {
           </h1>
           <p className="rise mt-8 max-w-[30rem] text-lg leading-relaxed text-forest/75 [animation-delay:280ms]">{s.hero_subtitle}</p>
           <div className="rise mt-10 flex flex-wrap items-center gap-3 [animation-delay:360ms]">
-            <a href="#contact" className="group inline-flex items-center gap-3 rounded-full bg-citrus py-2 pl-6 pr-2 font-semibold text-forest transition hover:bg-citrus-dark">
-              Start a project
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest text-ivory transition-transform group-hover:rotate-45">
-                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 11 11 5M6 5h5v5" /></svg>
-              </span>
-            </a>
-            <a href="#services" className="rounded-full px-6 py-3.5 font-semibold text-forest underline decoration-forest/25 underline-offset-[6px] transition hover:decoration-citrus">
+            <QuoteButton>Start a project</QuoteButton>
+            <Link to="/services" className="rounded-full px-6 py-3.5 font-semibold text-forest underline decoration-forest/25 underline-offset-[6px] transition hover:decoration-citrus">
               Explore services
-            </a>
+            </Link>
           </div>
         </div>
         <div className="rise relative -mx-6 [animation-delay:200ms] sm:mx-0">

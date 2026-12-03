@@ -3,18 +3,22 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseReady } from '../lib/supabase';
 import Logo from '../components/Logo';
 import SettingsEditor from '../admin/SettingsEditor';
-import ListEditor from '../admin/ListEditor';
 import MessagesView from '../admin/MessagesView';
-import EmailSettings from '../admin/EmailSettings';
+import BrandAdmin from '../admin/BrandAdmin';
+import QuotesView from '../admin/QuotesView';
+import SubscribersView from '../admin/SubscribersView';
+import SeoAdmin from '../admin/SeoAdmin';
+import { InsightsAdmin, ServicesAdmin, TeamAdmin, WorkAdmin } from '../admin/editors';
+import SettingsAdmin from '../admin/SettingsAdmin';
 
-const tabs = ['Messages', 'Site', 'Services', 'Projects', 'Team', 'Email'] as const;
+const tabs = ['Quotes', 'Messages', 'Content', 'Services', 'Work', 'Insights', 'Team', 'Subscribers', 'SEO', 'Brand', 'Settings'] as const;
 type Tab = (typeof tabs)[number];
 
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [tab, setTab] = useState<Tab>('Messages');
+  const [tab, setTab] = useState<Tab>('Quotes');
 
   useEffect(() => {
     document.title = 'Admin · BlinkBuzz';
@@ -56,75 +60,45 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-ivory">
-      <header className="bg-night text-ivory">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-4">
-            <a href="/"><Logo /></a>
-            <span className="rounded-full bg-forest px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sage">Admin</span>
-          </div>
+      <header className="border-b border-forest/10 bg-ivory/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <a href="/" className="flex items-center gap-3">
+            <Logo tone="light" />
+            <span className="rounded-full bg-forest px-3 py-1 text-xs font-semibold text-ivory">Admin</span>
+          </a>
           <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-ivory/60 sm:inline">{session.user.email}</span>
-            <button onClick={() => supabase.auth.signOut()} className="rounded-full border border-ivory/25 px-4 py-1.5 hover:border-ivory/60">Sign out</button>
+            <span className="hidden text-moss sm:inline">{session.user.email}</span>
+            <button onClick={() => supabase.auth.signOut()} className="rounded-full border border-forest/20 px-4 py-1.5 font-medium hover:border-forest/50">Sign out</button>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-5 sm:px-8">
+      </header>
+      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label="Admin sections">
           {tabs.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`rounded-t-xl px-5 py-3 text-sm font-semibold transition ${tab === t ? 'bg-ivory text-night' : 'text-ivory/70 hover:text-ivory'}`}>
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={`h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t ? 'border-forest bg-forest text-ivory' : 'border-forest/15 text-forest/70 hover:text-forest'}`}
+            >
               {t}
             </button>
           ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        </div>
+        <div className="mt-8">
+        {tab === 'Quotes' && <QuotesView />}
         {tab === 'Messages' && <MessagesView />}
-        {tab === 'Site' && <SettingsEditor />}
-        {tab === 'Email' && <EmailSettings />}
-        {tab === 'Services' && (
-          <ListEditor
-            table="services"
-            title="Services"
-            hint="Only published services appear on the site. The first two get the large cards."
-            fields={[
-              { key: 'title', label: 'Title', type: 'text', required: true },
-              { key: 'summary', label: 'Summary', type: 'textarea' },
-              { key: 'items', label: "What's included", type: 'list' },
-              { key: 'icon', label: 'Icon', type: 'icon' },
-            ]}
-            blank={{ title: 'New service', summary: '', icon: 'spark', items: [], published: false }}
-          />
-        )}
-        {tab === 'Projects' && (
-          <ListEditor
-            table="projects"
-            title="Projects"
-            hint="The featured project gets the large card and the hero button."
-            fields={[
-              { key: 'name', label: 'Name', type: 'text', required: true },
-              { key: 'tagline', label: 'Tagline', type: 'text' },
-              { key: 'summary', label: 'Summary', type: 'textarea' },
-              { key: 'url', label: 'Website URL', type: 'url' },
-              { key: 'status', label: 'Status', type: 'select', options: ['live', 'upcoming', 'past'] },
-              { key: 'featured', label: 'Featured', type: 'checkbox' },
-              { key: 'image_url', label: 'Image', type: 'image' },
-            ]}
-            blank={{ name: 'New project', tagline: '', summary: '', status: 'upcoming', featured: false, published: false }}
-          />
-        )}
-        {tab === 'Team' && (
-          <ListEditor
-            table="team_members"
-            title="Team"
-            hint="The Team section only shows once at least one member is published."
-            fields={[
-              { key: 'name', label: 'Name', type: 'text', required: true },
-              { key: 'role', label: 'Role', type: 'text' },
-              { key: 'bio', label: 'Short bio', type: 'textarea' },
-              { key: 'linkedin_url', label: 'LinkedIn URL', type: 'url' },
-              { key: 'photo_url', label: 'Photo', type: 'image' },
-            ]}
-            blank={{ name: 'New member', role: '', bio: '', published: false }}
-          />
-        )}
+        {tab === 'Content' && <SettingsEditor />}
+        {tab === 'Services' && <ServicesAdmin />}
+        {tab === 'Work' && <WorkAdmin />}
+        {tab === 'Insights' && <InsightsAdmin />}
+        {tab === 'Team' && <TeamAdmin />}
+        {tab === 'Subscribers' && <SubscribersView />}
+        {tab === 'SEO' && <SeoAdmin />}
+        {tab === 'Brand' && <BrandAdmin />}
+        {tab === 'Settings' && <SettingsAdmin />}
+        </div>
       </main>
     </div>
   );

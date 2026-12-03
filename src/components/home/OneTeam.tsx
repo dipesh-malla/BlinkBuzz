@@ -1,12 +1,12 @@
 /**
- * Design, engineering and quality as three overlapping circles.
+ * Research, development and design as three overlapping circles.
  * Where all three meet is the BlinkBuzz dot: what you meant to build.
  */
 export default function OneTeam() {
   return (
     <figure className="relative mx-auto w-full max-w-[540px]">
       <svg viewBox="0 0 520 500" className="h-auto w-full" role="img" aria-labelledby="oneteam-title">
-        <title id="oneteam-title">Design, engineering and quality overlap. Where they meet is what you meant to build.</title>
+        <title id="oneteam-title">Research, development and design overlap. Where they meet is the product you meant to build.</title>
         <defs>
           <radialGradient id="ot-dot" cx="35%" cy="30%" r="70%">
             <stop offset="0%" stopColor="#FFC08A" />
@@ -21,11 +21,11 @@ export default function OneTeam() {
         <clipPath id="ot-a"><circle cx="180" cy="180" r="150" /></clipPath>
         <clipPath id="ot-b"><circle cx="340" cy="180" r="150" /></clipPath>
 
-        {/* Engineering: forest */}
+        {/* Development: forest */}
         <circle cx="340" cy="180" r="150" fill="#14251D" />
-        {/* Design: sage, darkening where it overlaps engineering */}
+        {/* Research: sage, darkening where it overlaps development */}
         <circle cx="180" cy="180" r="150" fill="#CFDACB" fillOpacity=".9" style={{ mixBlendMode: 'multiply' }} />
-        {/* Quality: hatched, drawn on top so it reads across both */}
+        {/* Design: hatched, drawn on top so it reads across both */}
         <circle cx="260" cy="318" r="150" fill="url(#ot-hatch)" />
         <circle cx="260" cy="318" r="150" fill="none" stroke="#68756C" strokeWidth="1.5" />
         {/* the place all three overlap */}
@@ -34,9 +34,9 @@ export default function OneTeam() {
             <circle cx="260" cy="318" r="150" fill="#F28A3D" fillOpacity=".22" />
           </g>
         </g>
-        <text x="108" y="150" className="fill-forest font-display" fontSize="22" fontWeight="600">Design</text>
-        <text x="330" y="150" className="font-display" fill="#F5F3EC" fontSize="22" fontWeight="600">Engineering</text>
-        <text x="260" y="420" textAnchor="middle" className="fill-forest font-display" fontSize="22" fontWeight="600">Quality</text>
+        <text x="98" y="150" className="fill-forest font-display" fontSize="22" fontWeight="600">Research</text>
+        <text x="322" y="150" className="font-display" fill="#F5F3EC" fontSize="22" fontWeight="600">Development</text>
+        <text x="260" y="420" textAnchor="middle" className="fill-forest font-display" fontSize="22" fontWeight="600">Design</text>
 
         {/* the meeting point */}
         <circle cx="260" cy="232" r="34" fill="#F28A3D" opacity=".25" className="ot-pulse" />
@@ -45,7 +45,7 @@ export default function OneTeam() {
       </svg>
       <figcaption className="mt-2 flex items-center justify-center gap-3 text-sm text-forest/70">
         <span className="h-2.5 w-2.5 rounded-full bg-citrus" aria-hidden="true" />
-        Where they meet: what you meant to build
+        Where they meet: the product you meant to build
       </figcaption>
     </figure>
   );

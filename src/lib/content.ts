@@ -1,34 +1,18 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase, supabaseReady } from './supabase';
-import type { Project, Service, Settings, TeamMember } from './types';
+import type { PageSeo, Post, Project, Service, Settings, TeamMember } from './types';
 
-const svc = (title: string, summary: string, icon: string, items: string[], i: number): Service => ({
-  id: `fallback-${i}`, title, summary, icon, items, sort_order: i, published: true,
-});
-
-/** Mirrors the services table, used if Supabase can't be reached. */
-export const fallbackServices: Service[] = [
-  svc('Web Development', 'Websites and web apps that load fast, rank well and are easy to run.', 'code', ['Business and corporate websites', 'E-commerce websites', 'Custom web applications', 'Web portals and dashboards', 'CMS development', 'Landing pages', 'Website redesign'], 0),
-  svc('Software & Mobile App Development', 'Apps and business software built around how your team actually works.', 'phone', ['Android and iOS applications', 'Cross-platform applications', 'Custom business software', 'ERP and CRM solutions', 'API development and integration', 'SaaS product development'], 1),
-  svc('Graphic & Brand Identity Design', 'A brand people recognise, used consistently everywhere it appears.', 'spark', ['Logo design', 'Brand identity systems', 'Brand guidelines', 'Marketing graphics', 'Social media creatives', 'Business stationery', 'Digital brand assets'], 2),
-  svc('UI/UX & Product Design', 'Interfaces that make the next step obvious.', 'users', ['Website UI/UX design', 'Mobile app interface design', 'User research', 'Wireframing and prototyping', 'Design systems', 'User journey design', 'Product interface redesign'], 3),
-  svc('Software Testing & Quality Assurance', 'Find the bugs before your users do.', 'trophy', ['Manual testing', 'Functional testing', 'Cross-browser testing', 'Mobile application testing', 'API testing', 'Automation testing', 'Performance testing'], 4),
-  svc('SEO & Website Optimization', 'Get found, load fast and pass Core Web Vitals.', 'megaphone', ['Technical SEO', 'On-page SEO', 'Website performance optimization', 'Search engine indexing', 'Website audits', 'Core Web Vitals optimization', 'Search visibility improvement'], 5),
-  svc('Website Maintenance & Technical Support', 'Updates, fixes and a team to call when something breaks.', 'handshake', ['Website maintenance', 'Bug fixing', 'Website updates', 'Content and functionality updates', 'Technical troubleshooting', 'Ongoing website support'], 6),
-];
-
-/** Used until Supabase answers, or if it can't be reached, so the page is never blank. */
+/** Used until Supabase answers, or if it can't be reached, so pages are never blank. */
 export const fallbackSettings: Settings = {
   id: 1,
   company_name: 'BlinkBuzz',
   legal_name: 'Blink Buzz Creation',
-  hero_kicker: 'Design, development and digital growth, from Kathmandu to anywhere',
+  hero_kicker: 'Research, development and design, from Kathmandu to anywhere',
   hero_title: 'Think digital. Build beyond.',
   hero_highlight: '',
-  hero_subtitle: 'We turn ideas into digital products people use: websites, apps, brands and the systems behind them.',
+  hero_subtitle: 'We research what to build, build it, and design how people use it: one team from first question to finished product.',
   about_title: 'Good ideas need more than good technology.',
-  about_body:
-    'They need someone to ask what the idea is for, who it serves and what success looks like. BlinkBuzz brings design, engineering and quality testing into one team, so what launches is the thing you actually meant to build.',
+  about_body: 'Research, development and design sit in one team at BlinkBuzz, not three handovers.',
   mission: 'Creative thinking, purposeful development and work that holds up after launch.',
   email: 'info@blinkbuzz.com.np',
   phone: '',
@@ -38,26 +22,40 @@ export const fallbackSettings: Settings = {
   hero_image_url: null,
   logo_url: null,
   logo_dark_url: null,
+  icon_url: null,
+  logo_has_name: false,
   wordmark_left: 'BLINK',
   wordmark_right: 'BUZZ',
-  site_title: 'BlinkBuzz · Creative digital agency',
-  footer_tagline: 'A creative digital agency for individuals, startups and businesses.',
+  site_title: 'BlinkBuzz · Research, product development and design',
+  footer_tagline: 'Research, product development and design for startups, businesses and organisations.',
+  story_title: 'From the classroom to the business room.',
+  story_body: '',
+  values_list: [],
+  privacy_body: '',
+  terms_body: '',
+  careers_body: '',
+  careers_open: false,
+  ga_id: '',
+  scheduling_url: '',
+  whatsapp: '',
+  show_timelines: true,
+  og_image_url: null,
 };
 
-export const fallbackProjects: Project[] = [
-  {
-    id: 'nirx',
-    name: 'Prayogya',
-    tagline: 'Hackathon series, platform and event brand',
-    summary:
-      'Our own hackathon series for students in Nepal. We designed the brand, built the website with registration and an admin panel, and run each edition around a real industry problem. Edition 01 is in Kathmandu on 30 January 2027.',
-    url: 'https://prayogya.blinkbuzz.com.np',
-    image_url: null,
-    status: 'upcoming',
-    featured: true,
-    sort_order: 0,
-    published: true,
-  },
+const S = (slug: string, grp: Service['grp'], title: string, summary: string, icon: string, i: number): Service => ({
+  id: `fallback-${slug}`, slug, grp, title, summary, headline: summary, icon, items: [], for_whom: [], offerings: [], process: [], process_loop: false,
+  timeline: '', deliverables: [], engagement: [], technology: [], trust: [], faqs: [], related: '', related_slugs: [], seo_title: '', seo_description: '', sort_order: i, published: true,
+});
+
+/** Mirrors the services table, used only if Supabase can't be reached. */
+export const fallbackServices: Service[] = [
+  S('research-and-development', 'core', 'Research & Development', 'Evidence before investment: what to build, who it is for and whether it will work.', 'search', 0),
+  S('product-development', 'core', 'Product Development', 'Software, apps and digital products taken from idea to launch by one team.', 'code', 1),
+  S('product-design', 'core', 'Product Design', 'UI/UX and product design that makes software easy to understand and use.', 'pen', 2),
+  S('web-development', 'specialist', 'Web Development', 'Websites and web apps that load fast, rank well and are easy to run.', 'code', 3),
+  S('software-and-mobile-apps', 'specialist', 'Software & Mobile Apps', 'Apps and business software built around how your team actually works.', 'phone', 4),
+  S('graphic-and-brand-design', 'specialist', 'Graphic & Brand Identity', 'A brand people recognise, used the same way everywhere it appears.', 'spark', 5),
+  S('ui-ux-design', 'specialist', 'UI/UX Design', 'Interfaces that make the next step obvious.', 'users', 6),
 ];
 
 export type SiteContent = {
@@ -65,6 +63,8 @@ export type SiteContent = {
   services: Service[];
   projects: Project[];
   team: TeamMember[];
+  posts: Post[];
+  seo: Record<string, PageSeo>;
   loading: boolean;
   reload: () => void;
 };
@@ -72,31 +72,43 @@ export type SiteContent = {
 const initial: SiteContent = {
   settings: fallbackSettings,
   services: fallbackServices,
-  projects: fallbackProjects,
+  projects: [],
   team: [],
+  posts: [],
+  seo: {},
   loading: supabaseReady,
   reload: () => {},
 };
 
 const Ctx = createContext<SiteContent>(initial);
 
-/** Loads site content once and shares it with every page (home, admin header, logo). */
+const fixService = (x: Service): Service => ({
+  ...x,
+  items: x.items ?? [], for_whom: x.for_whom ?? [], offerings: x.offerings ?? [], process: x.process ?? [], deliverables: x.deliverables ?? [],
+  engagement: x.engagement ?? [], technology: x.technology ?? [], trust: x.trust ?? [], faqs: x.faqs ?? [], related_slugs: x.related_slugs ?? [],
+});
+
+/** Loads all public content once and shares it with every page. Data is small, so one fetch keeps navigation instant. */
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Omit<SiteContent, 'reload'>>(initial);
 
   const load = useCallback(async () => {
     if (!supabaseReady) return;
-    const [s, sv, p, t] = await Promise.all([
+    const [s, sv, p, t, po, seo] = await Promise.all([
       supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
-      supabase.from('services').select('*').eq('published', true).order('sort_order'),
-      supabase.from('projects').select('*').eq('published', true).order('sort_order'),
+      supabase.from('services').select('*').eq('published', true).not('slug', 'is', null).order('sort_order'),
+      supabase.from('projects').select('*').eq('published', true).not('slug', 'is', null).order('sort_order'),
       supabase.from('team_members').select('*').eq('published', true).order('sort_order'),
+      supabase.from('posts').select('id, slug, title, excerpt, cover_url, category, author, published, published_at, seo_description').eq('published', true).order('published_at', { ascending: false }).limit(60),
+      supabase.from('page_seo').select('*'),
     ]);
     setState({
       settings: s.data ? { ...fallbackSettings, ...(s.data as Settings) } : fallbackSettings,
-      services: sv.data?.length ? (sv.data as Service[]).map((x) => ({ ...x, items: x.items ?? [] })) : fallbackServices,
-      projects: p.error ? fallbackProjects : ((p.data as Project[] | null) ?? []),
+      services: sv.data?.length ? (sv.data as Service[]).map(fixService) : fallbackServices,
+      projects: ((p.data as Project[] | null) ?? []).map((x) => ({ ...x, service_slugs: x.service_slugs ?? [], metrics: x.metrics ?? [], gallery: x.gallery ?? [] })),
       team: (t.data as TeamMember[] | null) ?? [],
+      posts: ((po.data as Post[] | null) ?? []).map((x) => ({ ...x, body: '' })),
+      seo: Object.fromEntries(((seo.data as PageSeo[] | null) ?? []).map((r) => [r.path, r])),
       loading: false,
     });
   }, []);
@@ -105,13 +117,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     load();
   }, [load]);
 
-  // keep the browser tab title and icon in step with the brand settings
   useEffect(() => {
     const st = state.settings;
-    if (!location.pathname.startsWith('/admin')) document.title = st.site_title || 'BlinkBuzz';
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon && st.logo_url) {
-      icon.href = st.logo_url;
+    const src = st.icon_url || st.logo_url;
+    if (icon && src) {
+      icon.href = src;
       icon.type = '';
     }
   }, [state.settings]);
@@ -122,3 +133,5 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 export function useSiteContent(): SiteContent {
   return useContext(Ctx);
 }
+
+export const serviceBySlug = (services: Service[], slug: string) => services.find((s) => s.slug === slug);

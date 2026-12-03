@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Message } from '../lib/types';
+import NotifyBox from './NotifyBox';
 
 export default function MessagesView() {
   const [rows, setRows] = useState<Message[] | null>(null);
@@ -20,6 +21,7 @@ export default function MessagesView() {
 
   return (
     <div>
+      <NotifyBox compact />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-3xl font-bold">Messages</h2>
@@ -33,7 +35,7 @@ export default function MessagesView() {
         {list.map((m) => (
           <li key={m.id} className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-night/5 ${m.handled ? 'opacity-60' : ''}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-display font-semibold">{m.subject || '(no subject)'}</p>
+              <p className="font-display font-semibold">{m.kind === 'careers' && <span className="mr-2 rounded-full bg-sage px-2 py-0.5 text-xs">Careers</span>}{m.subject || 'General question'}</p>
               <time className="text-xs text-moss">{new Date(m.created_at).toLocaleString()}</time>
             </div>
             <p className="mt-1 text-sm text-moss">{m.name} · <a className="underline" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + (m.subject || 'your message'))}`}>{m.email}</a></p>

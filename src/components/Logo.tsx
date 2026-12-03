@@ -11,13 +11,14 @@ export default function Logo({ tone = 'dark', className = '' }: Props) {
   const { settings: s } = useSiteContent();
   const ink = tone === 'dark' ? '#F5F3EC' : '#14251D';
   const img = tone === 'dark' ? s.logo_dark_url || s.logo_url : s.logo_url;
-  const left = s.wordmark_left?.trim();
-  const right = s.wordmark_right?.trim();
+  const hideName = !!img && s.logo_has_name;
+  const left = hideName ? '' : s.wordmark_left?.trim();
+  const right = hideName ? '' : s.wordmark_right?.trim();
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {img ? (
-        <img src={img} alt="" className="h-9 w-auto max-w-[180px] object-contain" />
+        <img src={img} alt="" className={`w-auto object-contain ${hideName ? 'h-10 max-w-[200px]' : 'h-9 max-w-[120px]'}`} />
       ) : (
         <svg viewBox="0 0 24 30" className="h-8 w-auto" aria-hidden="true" fill="none">
           <rect x="3.6" y="0" width="4.8" height="16" fill={ink} />

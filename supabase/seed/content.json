@@ -1,0 +1,1003 @@
+{
+ "services": [
+  {
+   "slug": "research-and-development",
+   "grp": "core",
+   "sort_order": 0,
+   "icon": "search",
+   "title": "Research & Development",
+   "summary": "Evidence before investment: what to build, who it is for and whether it will work.",
+   "headline": "Decisions made on evidence.",
+   "for_whom": [
+    "Founders testing an idea before paying for a build",
+    "Teams entering a new market or launching a new product",
+    "Managers who need clear answers from their own sales, finance or marketing data",
+    "Organisations with a specific question that needs proper research"
+   ],
+   "offerings": [
+    {
+     "title": "Feasibility study",
+     "text": "Checks whether an idea, product or project is workable before money is spent: market demand, technical, financial and operational questions, ending in a clear go, adjust or stop."
+    },
+    {
+     "title": "Market research",
+     "text": "Customer and persona research, competitor and market analysis, market size and demand, market entry, surveys and interviews, product and concept testing."
+    },
+    {
+     "title": "Research",
+     "text": "Custom research on a question you set, using desk and field research, delivered as a written report."
+    },
+    {
+     "title": "Business intelligence",
+     "text": "KPIs and reporting dashboards, data collection and cleaning, joining sales, finance and marketing data, trend and forecast reports, BI tool setup and training."
+    }
+   ],
+   "process": [
+    {
+     "name": "Brief",
+     "text": "Agree the question, the decision it supports and how success is judged."
+    },
+    {
+     "name": "Plan",
+     "text": "Choose methods, sources and sample, and fix the timeline."
+    },
+    {
+     "name": "Collect",
+     "text": "Desk research, interviews, surveys or your own data, checked as we go."
+    },
+    {
+     "name": "Analyse",
+     "text": "Turn the evidence into findings you can act on."
+    },
+    {
+     "name": "Report",
+     "text": "A written report with recommendations; a feasibility study ends in go, adjust or stop."
+    },
+    {
+     "name": "Present",
+     "text": "Walk your team through the findings and next steps."
+    }
+   ],
+   "process_loop": false,
+   "timeline": "Most studies take 2–6 weeks, depending on scope.",
+   "deliverables": [
+    "Feasibility report with a go / adjust / stop recommendation",
+    "Market research report",
+    "Custom research report",
+    "Dashboards and cleaned datasets",
+    "Presentation deck",
+    "Recommended next steps"
+   ],
+   "faqs": [
+    {
+     "q": "What is the difference between a feasibility study and market research?",
+     "a": "A feasibility study asks whether an idea can work at all, across demand, technology, cost and operations, and ends with a recommendation. Market research looks closely at who will buy and who else is selling."
+    },
+    {
+     "q": "How long does a study take?",
+     "a": "Most take two to six weeks. A focused market scan can be quicker; a study with field interviews or surveys takes longer. We give you a fixed timeline after the brief."
+    },
+    {
+     "q": "Do you use primary or secondary research?",
+     "a": "Both. Desk (secondary) research is faster and cheaper; interviews and surveys (primary) answer questions nobody has published. We recommend the mix that fits your question and budget."
+    },
+    {
+     "q": "Which BI tools do you use?",
+     "a": "We work with the tools you already have where possible, and can set up dashboards in common BI and spreadsheet tools. Tell us what your team uses."
+    },
+    {
+     "q": "Can you work with our existing data?",
+     "a": "Yes. Most business intelligence work starts by cleaning and joining the data you already collect in sales, finance and marketing tools."
+    },
+    {
+     "q": "Who owns the data and the report?",
+     "a": "You do. Reports, datasets and dashboards are handed over to you at the end of the project."
+    }
+   ],
+   "related": "A feasibility study is the natural first step before Product Development. Its findings become the requirements for the build and the user insight for Product Design.",
+   "related_slugs": [
+    "product-development",
+    "product-design"
+   ],
+   "items": [
+    "Feasibility study",
+    "Market research",
+    "Research",
+    "Business intelligence"
+   ],
+   "seo_title": "Research & Development: feasibility studies, market research and BI",
+   "seo_description": "Feasibility studies, market research, custom research and business intelligence from BlinkBuzz in Kathmandu. Know what to build before you build it.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "Confidentiality and an NDA on request",
+    "Personal data used only for the study and handled with care",
+    "Every source checked and cited in the report"
+   ],
+   "published": true
+  },
+  {
+   "slug": "product-development",
+   "grp": "core",
+   "sort_order": 1,
+   "icon": "code",
+   "title": "Product Development",
+   "summary": "Software, apps and digital products taken from idea to launch by one team.",
+   "headline": "From idea to a working product, built by one team.",
+   "for_whom": [
+    "Startups that need an MVP to test with real users",
+    "Businesses replacing spreadsheets and manual work with software",
+    "Product teams that need extra developers",
+    "Anyone taking over an existing product that needs fixing or finishing"
+   ],
+   "offerings": [
+    {
+     "title": "Custom web applications",
+     "text": "Portals, dashboards and tools that run in the browser."
+    },
+    {
+     "title": "Mobile apps",
+     "text": "iOS and Android apps, native or cross-platform."
+    },
+    {
+     "title": "SaaS products",
+     "text": "Subscription software with accounts, roles and billing."
+    },
+    {
+     "title": "MVP builds",
+     "text": "A first version small enough to ship fast and learn from."
+    },
+    {
+     "title": "Business software",
+     "text": "Internal tools, ERP and CRM built around how your team works."
+    },
+    {
+     "title": "Integrations and APIs",
+     "text": "Connect your systems and the services you already pay for."
+    },
+    {
+     "title": "Testing and quality assurance",
+     "text": "Manual, automated, cross-browser, device and performance testing."
+    },
+    {
+     "title": "Maintenance and support",
+     "text": "Fixes, updates and improvements after launch."
+    }
+   ],
+   "process": [
+    {
+     "name": "Discover",
+     "text": "Requirements, users and the smallest version worth building."
+    },
+    {
+     "name": "Design",
+     "text": "Flows and screens agreed before code is written."
+    },
+    {
+     "name": "Build",
+     "text": "Short cycles with a demo at the end of each one."
+    },
+    {
+     "name": "Test",
+     "text": "On real devices and browsers, with test results you can read."
+    },
+    {
+     "name": "Release",
+     "text": "Deployment to your hosting or the app stores."
+    },
+    {
+     "name": "Support",
+     "text": "Fixes and improvements after launch."
+    }
+   ],
+   "process_loop": false,
+   "timeline": "An MVP typically takes 8–14 weeks; larger products are planned in phases.",
+   "deliverables": [
+    "Working software",
+    "Source code, owned by you on final payment",
+    "Technical documentation",
+    "Test results",
+    "Deployment to your hosting or app stores",
+    "Handover and training"
+   ],
+   "faqs": [
+    {
+     "q": "How long does an MVP take?",
+     "a": "Usually eight to fourteen weeks, depending on how many features the first version needs. We help you cut it down to what is worth testing."
+    },
+    {
+     "q": "How is the price set?",
+     "a": "Fixed-scope projects are priced from the agreed scope. Dedicated teams and extra developers are priced per month. You get a written estimate before any work starts."
+    },
+    {
+     "q": "Who owns the code?",
+     "a": "You do, once the final invoice is paid. The repository is handed over with documentation."
+    },
+    {
+     "q": "What happens after launch?",
+     "a": "We fix defects found in real use and can keep improving the product on a support plan."
+    },
+    {
+     "q": "Can you take over an existing product?",
+     "a": "Yes. We start with a short code and architecture review so you know what you are working with."
+    }
+   ],
+   "related": "Starts from the research findings and design files the same team produced, so nothing is lost between the idea and the code.",
+   "related_slugs": [
+    "research-and-development",
+    "product-design"
+   ],
+   "items": [
+    "Web apps",
+    "Mobile apps",
+    "SaaS",
+    "MVPs",
+    "Business software",
+    "APIs",
+    "Testing and QA"
+   ],
+   "seo_title": "Product Development: web apps, mobile apps, SaaS and MVPs",
+   "seo_description": "Custom software, mobile apps, SaaS products and MVPs built, tested and supported by one team at BlinkBuzz, Kathmandu.",
+   "engagement": [
+    {
+     "name": "Fixed-scope project",
+     "text": "An agreed scope, price and timeline.",
+     "when": "Choose it when you know what you need and want a fixed budget."
+    },
+    {
+     "name": "Dedicated team",
+     "text": "A team that works on your product month by month.",
+     "when": "Choose it for a product that will keep changing after launch."
+    },
+    {
+     "name": "Extra developers",
+     "text": "Our developers join your existing team and process.",
+     "when": "Choose it when you have a team but need more hands."
+    }
+   ],
+   "technology": [
+    "React",
+    "TypeScript",
+    "Node.js",
+    "Java and Spring Boot",
+    "PostgreSQL",
+    "Supabase",
+    "GitHub Actions"
+   ],
+   "trust": [
+    "Code kept in version control and reviewed before release",
+    "You own the code on final payment",
+    "Scope changes agreed in writing before work starts"
+   ],
+   "published": true
+  },
+  {
+   "slug": "product-design",
+   "grp": "core",
+   "sort_order": 2,
+   "icon": "pen",
+   "title": "Product Design",
+   "summary": "UI/UX and product design that makes software easy to understand and use.",
+   "headline": "Products people understand on first use.",
+   "for_whom": [
+    "Startups that need screens and flows before building",
+    "Teams whose product works but confuses its users",
+    "Developers who need designs they can build from",
+    "Companies that need one design language across products"
+   ],
+   "offerings": [
+    {
+     "title": "User research",
+     "text": "Interviews and observation to learn what users actually need."
+    },
+    {
+     "title": "Information architecture and user flows",
+     "text": "How content is organised and how people move through it."
+    },
+    {
+     "title": "Wireframes and clickable prototypes",
+     "text": "Test the idea before the visual polish."
+    },
+    {
+     "title": "UI design for web, mobile and SaaS",
+     "text": "High-fidelity screens in your brand."
+    },
+    {
+     "title": "Design systems",
+     "text": "Reusable components so every screen stays consistent."
+    },
+    {
+     "title": "Usability testing",
+     "text": "Watch real people use it and fix what trips them up."
+    },
+    {
+     "title": "UX audits and redesigns",
+     "text": "Find what is wrong with an existing product and fix it."
+    },
+    {
+     "title": "Brand and visual design",
+     "text": "Identity, graphics and marketing visuals that match the product."
+    }
+   ],
+   "process": [
+    {
+     "name": "Research",
+     "text": "Understand users, goals and constraints."
+    },
+    {
+     "name": "Structure",
+     "text": "Information architecture and user flows."
+    },
+    {
+     "name": "Wireframe",
+     "text": "Layouts without the polish, quick to change."
+    },
+    {
+     "name": "Visual design",
+     "text": "High-fidelity screens in your brand."
+    },
+    {
+     "name": "Prototype and test",
+     "text": "Real users try it; what we learn feeds back into the design."
+    },
+    {
+     "name": "Handover",
+     "text": "Developer-ready files and components."
+    }
+   ],
+   "process_loop": true,
+   "timeline": "Most design projects take 3–8 weeks.",
+   "deliverables": [
+    "User flow diagrams",
+    "Wireframes",
+    "High-fidelity screens",
+    "Clickable prototype",
+    "Design system or component library",
+    "Developer handover files"
+   ],
+   "faqs": [
+    {
+     "q": "What is the difference between UI and UX?",
+     "a": "UX is how the product works: the flows, structure and decisions a user makes. UI is how it looks: layout, type, colour and components. We do both."
+    },
+    {
+     "q": "Which tools do you use?",
+     "a": "Figma for design and prototypes, with files your developers can open directly."
+    },
+    {
+     "q": "How many revision rounds are included?",
+     "a": "Two rounds per stage as standard, agreed in the proposal. More can be added."
+    },
+    {
+     "q": "Do you work with our developers?",
+     "a": "Yes. We hand over components and specs, and stay available while they build."
+    },
+    {
+     "q": "Can you redesign an existing product?",
+     "a": "Yes. We start with a UX audit so the redesign fixes the real problems, not just the look."
+    }
+   ],
+   "related": "Designs go straight to Product Development, and research findings shape the design brief.",
+   "related_slugs": [
+    "research-and-development",
+    "product-development"
+   ],
+   "items": [
+    "User research",
+    "User flows",
+    "Prototypes",
+    "UI design",
+    "Design systems",
+    "Usability testing"
+   ],
+   "seo_title": "Product Design: UI/UX, prototypes and design systems",
+   "seo_description": "User research, UI/UX design, prototypes, design systems and usability testing from BlinkBuzz, Kathmandu.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "Accessibility (WCAG 2.1 AA) built into every design",
+    "Developer-ready handover, so nothing is lost in the build"
+   ],
+   "published": true
+  },
+  {
+   "slug": "web-development",
+   "grp": "specialist",
+   "sort_order": 3,
+   "icon": "layers",
+   "title": "Web Development",
+   "summary": "Websites and web apps that load fast, rank well and are easy to run.",
+   "headline": "Websites that load fast, rank well and are easy to run.",
+   "for_whom": [
+    "Businesses that need a new or better website",
+    "Shops ready to sell online",
+    "Teams that want to edit their own site without a developer",
+    "Organisations that need a portal or dashboard"
+   ],
+   "offerings": [
+    {
+     "title": "Business and corporate websites",
+     "text": "Clear, credible sites that turn visitors into enquiries."
+    },
+    {
+     "title": "E-commerce websites",
+     "text": "Online shops with payments, stock and orders."
+    },
+    {
+     "title": "Custom web applications",
+     "text": "Tools and platforms that run in the browser."
+    },
+    {
+     "title": "Web portals and dashboards",
+     "text": "Logins, roles and data in one place."
+    },
+    {
+     "title": "CMS development",
+     "text": "Edit pages and posts yourself, no code needed."
+    },
+    {
+     "title": "Landing pages",
+     "text": "Focused pages for a campaign or launch."
+    },
+    {
+     "title": "Website redesign",
+     "text": "Keep what works, fix what doesn't."
+    },
+    {
+     "title": "SEO and performance",
+     "text": "Technical SEO, speed and Core Web Vitals."
+    }
+   ],
+   "process": [
+    {
+     "name": "Plan",
+     "text": "Goals, pages and the content you need."
+    },
+    {
+     "name": "Design",
+     "text": "Layouts and look agreed before the build."
+    },
+    {
+     "name": "Build",
+     "text": "Fast, accessible, editable."
+    },
+    {
+     "name": "Test",
+     "text": "Every page on phones, tablets and desktops."
+    },
+    {
+     "name": "Launch",
+     "text": "Domain, hosting, analytics and search setup."
+    },
+    {
+     "name": "Look after",
+     "text": "Updates, backups and fixes after launch."
+    }
+   ],
+   "process_loop": false,
+   "timeline": "Most websites take 3–8 weeks.",
+   "deliverables": [
+    "Live website on your domain",
+    "A CMS your team can edit",
+    "SEO setup and analytics",
+    "Training and documentation"
+   ],
+   "faqs": [
+    {
+     "q": "How long does a website take?",
+     "a": "Usually three to eight weeks, mostly depending on how quickly the content is ready."
+    },
+    {
+     "q": "Can we update the site ourselves?",
+     "a": "Yes. Every site comes with an editor and a short training session."
+    },
+    {
+     "q": "Do you handle hosting and the domain?",
+     "a": "We can set them up in your name so you always own them."
+    },
+    {
+     "q": "Will it work on phones?",
+     "a": "Yes. Every page is designed and tested for phones first."
+    },
+    {
+     "q": "Do you do SEO?",
+     "a": "Technical and on-page SEO are part of every build, and available on their own for existing sites."
+    }
+   ],
+   "related": "Research tells you what the site must do; Product Design shapes how it feels.",
+   "related_slugs": [
+    "product-design",
+    "research-and-development"
+   ],
+   "items": [
+    "Business websites",
+    "E-commerce",
+    "Web apps",
+    "Portals",
+    "CMS",
+    "SEO"
+   ],
+   "seo_title": "Web Development: business websites, e-commerce and web apps",
+   "seo_description": "Fast, accessible business websites, online shops, portals and web apps from BlinkBuzz, Kathmandu.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "HTTPS, backups and updates included in support plans",
+    "You own the domain, content and code"
+   ],
+   "published": true
+  },
+  {
+   "slug": "software-and-mobile-apps",
+   "grp": "specialist",
+   "sort_order": 4,
+   "icon": "phone",
+   "title": "Software & Mobile Apps",
+   "summary": "Apps and business software built around how your team actually works.",
+   "headline": "Apps and business software built around how your team works.",
+   "for_whom": [
+    "Businesses that run on spreadsheets and paper",
+    "Companies that need an app for customers or staff",
+    "Teams connecting systems that don't talk to each other",
+    "Founders building a SaaS product"
+   ],
+   "offerings": [
+    {
+     "title": "Android and iOS applications",
+     "text": "Apps for your customers or your team."
+    },
+    {
+     "title": "Cross-platform applications",
+     "text": "One codebase for iPhone and Android."
+    },
+    {
+     "title": "Custom business software",
+     "text": "Replace manual work with software that fits."
+    },
+    {
+     "title": "ERP and CRM solutions",
+     "text": "Customers, stock, orders and finance in one system."
+    },
+    {
+     "title": "API development and integration",
+     "text": "Connect your tools and data."
+    },
+    {
+     "title": "SaaS product development",
+     "text": "Accounts, subscriptions and admin built in."
+    },
+    {
+     "title": "Testing and QA",
+     "text": "Manual, automated, API and performance testing."
+    },
+    {
+     "title": "Maintenance and support",
+     "text": "Updates, fixes and new features after launch."
+    }
+   ],
+   "process": [
+    {
+     "name": "Discover",
+     "text": "How your team works today and what must change."
+    },
+    {
+     "name": "Design",
+     "text": "Screens and data agreed up front."
+    },
+    {
+     "name": "Build",
+     "text": "In short cycles with regular demos."
+    },
+    {
+     "name": "Test",
+     "text": "On real devices, with automated checks."
+    },
+    {
+     "name": "Release",
+     "text": "App stores, servers and data migration."
+    },
+    {
+     "name": "Support",
+     "text": "Updates, fixes and new features."
+    }
+   ],
+   "process_loop": false,
+   "timeline": "A first release typically takes 8–16 weeks.",
+   "deliverables": [
+    "Working apps and software",
+    "Source code you own",
+    "Admin tools and documentation",
+    "Test reports",
+    "App store submission",
+    "Training for your team"
+   ],
+   "faqs": [
+    {
+     "q": "Native or cross-platform?",
+     "a": "Cross-platform is usually faster and cheaper for business apps. We recommend native when an app needs deep device features."
+    },
+    {
+     "q": "Can you connect to our existing systems?",
+     "a": "Yes, through their APIs or a data import. We check what is possible during discovery."
+    },
+    {
+     "q": "Do you publish to the App Store and Play Store?",
+     "a": "Yes, under your developer accounts so you own the listings."
+    },
+    {
+     "q": "What happens if we need changes later?",
+     "a": "We offer support plans, or quote changes as small projects."
+    },
+    {
+     "q": "How do you test?",
+     "a": "Manual testing on real devices plus automated tests for the parts that must never break."
+    }
+   ],
+   "related": "Often starts with a feasibility study, and the screens come from Product Design.",
+   "related_slugs": [
+    "product-development",
+    "research-and-development"
+   ],
+   "items": [
+    "iOS and Android",
+    "Cross-platform",
+    "Business software",
+    "ERP and CRM",
+    "APIs",
+    "SaaS"
+   ],
+   "seo_title": "Software & Mobile App Development",
+   "seo_description": "Android and iOS apps, cross-platform apps, ERP and CRM, APIs and SaaS products from BlinkBuzz, Kathmandu.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "Data protected with roles, backups and encryption in transit",
+    "You own the code and the data"
+   ],
+   "published": true
+  },
+  {
+   "slug": "graphic-and-brand-design",
+   "grp": "specialist",
+   "sort_order": 5,
+   "icon": "spark",
+   "title": "Graphic & Brand Identity",
+   "summary": "A brand people recognise, used the same way everywhere it appears.",
+   "headline": "A brand people recognise, used the same way everywhere.",
+   "for_whom": [
+    "New companies that need to look like a business from day one",
+    "Businesses whose look has drifted over the years",
+    "Teams launching a product or campaign",
+    "Anyone who needs consistent social and print material"
+   ],
+   "offerings": [
+    {
+     "title": "Logo design",
+     "text": "A mark that works small, large, in colour and in black."
+    },
+    {
+     "title": "Brand identity systems",
+     "text": "Colour, type and imagery that belong together."
+    },
+    {
+     "title": "Brand guidelines",
+     "text": "Rules your team and suppliers can follow."
+    },
+    {
+     "title": "Marketing graphics",
+     "text": "Ads, banners and campaign visuals."
+    },
+    {
+     "title": "Social media creatives",
+     "text": "Templates and posts in your brand."
+    },
+    {
+     "title": "Business stationery",
+     "text": "Cards, letterheads and print."
+    },
+    {
+     "title": "Digital brand assets",
+     "text": "Icons, illustrations and presentation templates."
+    }
+   ],
+   "process": [
+    {
+     "name": "Discover",
+     "text": "Who you are, who you serve and who you compete with."
+    },
+    {
+     "name": "Explore",
+     "text": "Directions to choose from."
+    },
+    {
+     "name": "Refine",
+     "text": "Develop the chosen direction."
+    },
+    {
+     "name": "Systemise",
+     "text": "Colours, type and rules."
+    },
+    {
+     "name": "Deliver",
+     "text": "Files for every use, plus guidelines."
+    }
+   ],
+   "process_loop": false,
+   "timeline": "A logo and identity typically take 2–4 weeks.",
+   "deliverables": [
+    "Logo files for print and screen",
+    "Colour and type system",
+    "Brand guidelines",
+    "Templates for social and presentations"
+   ],
+   "faqs": [
+    {
+     "q": "How many logo concepts do we see?",
+     "a": "Usually two or three directions, then we refine the one you choose."
+    },
+    {
+     "q": "What files do we get?",
+     "a": "Vector and image files for print and screen, in colour, black and white."
+    },
+    {
+     "q": "Do you design social media posts?",
+     "a": "Yes, as one-off creatives or reusable templates your team can edit."
+    },
+    {
+     "q": "Can you refresh our existing logo?",
+     "a": "Yes. Sometimes a refresh is better than a full rebrand; we'll tell you which."
+    },
+    {
+     "q": "Who owns the design?",
+     "a": "You do, once the final invoice is paid."
+    }
+   ],
+   "related": "Your identity carries into your website, app and product screens.",
+   "related_slugs": [
+    "ui-ux-design",
+    "web-development"
+   ],
+   "items": [
+    "Logo",
+    "Brand identity",
+    "Guidelines",
+    "Marketing graphics",
+    "Social media",
+    "Stationery"
+   ],
+   "seo_title": "Graphic & Brand Identity Design",
+   "seo_description": "Logo design, brand identity systems, guidelines, marketing graphics and social media creatives from BlinkBuzz, Kathmandu.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "Original work: you own the rights on final payment"
+   ],
+   "published": true
+  },
+  {
+   "slug": "ui-ux-design",
+   "grp": "specialist",
+   "sort_order": 6,
+   "icon": "users",
+   "title": "UI/UX Design",
+   "summary": "Interfaces that make the next step obvious.",
+   "headline": "Interfaces that make the next step obvious.",
+   "for_whom": [
+    "Websites that get visits but few enquiries",
+    "Apps where users get stuck",
+    "Teams about to build and needing screens first",
+    "Products that need a consistent design system"
+   ],
+   "offerings": [
+    {
+     "title": "Website UI/UX design",
+     "text": "Layouts that guide visitors to act."
+    },
+    {
+     "title": "Mobile app interface design",
+     "text": "Screens built for thumbs and small displays."
+    },
+    {
+     "title": "User research",
+     "text": "Learn what users need before designing."
+    },
+    {
+     "title": "Wireframing and prototyping",
+     "text": "Try it before building it."
+    },
+    {
+     "title": "Design systems",
+     "text": "Components that keep every screen consistent."
+    },
+    {
+     "title": "User journey design",
+     "text": "The path from first visit to done."
+    },
+    {
+     "title": "Product interface redesign",
+     "text": "Fix what confuses users today."
+    },
+    {
+     "title": "Usability testing",
+     "text": "Real users, real feedback."
+    }
+   ],
+   "process": [
+    {
+     "name": "Research",
+     "text": "Users, goals and what gets in their way."
+    },
+    {
+     "name": "Flows",
+     "text": "Journeys and structure."
+    },
+    {
+     "name": "Wireframes",
+     "text": "Layouts to test the idea."
+    },
+    {
+     "name": "UI",
+     "text": "High-fidelity screens."
+    },
+    {
+     "name": "Test",
+     "text": "Real users, real feedback, then refine."
+    }
+   ],
+   "process_loop": true,
+   "timeline": "Most UI/UX projects take 2–6 weeks.",
+   "deliverables": [
+    "User journeys",
+    "Wireframes",
+    "High-fidelity screens",
+    "Clickable prototype",
+    "Design system",
+    "Developer handover"
+   ],
+   "faqs": [
+    {
+     "q": "Do you design for both web and mobile?",
+     "a": "Yes, and we design mobile first so it works where most people use it."
+    },
+    {
+     "q": "Will our developers be able to build it?",
+     "a": "Yes. We hand over components, specs and a prototype, and answer their questions."
+    },
+    {
+     "q": "How do you test designs?",
+     "a": "With clickable prototypes and real users, before anything is built."
+    },
+    {
+     "q": "How many revisions are included?",
+     "a": "Two rounds per stage as standard."
+    },
+    {
+     "q": "Can you work with our brand?",
+     "a": "Yes. We use your existing brand, or create one with our brand team."
+    }
+   ],
+   "related": "Works hand in hand with Product Design and Web Development.",
+   "related_slugs": [
+    "product-design",
+    "web-development"
+   ],
+   "items": [
+    "Web UI/UX",
+    "App UI",
+    "User research",
+    "Prototypes",
+    "Design systems",
+    "Redesigns"
+   ],
+   "seo_title": "UI/UX Design for websites and apps",
+   "seo_description": "Website and mobile app UI/UX design, user research, prototypes and design systems from BlinkBuzz, Kathmandu.",
+   "engagement": [],
+   "technology": [],
+   "trust": [
+    "Accessible colour, type and focus states by default"
+   ],
+   "published": true
+  }
+ ],
+ "projects": [
+  {
+   "slug": "prayogya",
+   "name": "Prayogya",
+   "tagline": "Hackathon series, platform and event brand",
+   "client": "BlinkBuzz (own project)",
+   "is_sample": false,
+   "year": "2026",
+   "service_slugs": [
+    "product-development",
+    "product-design",
+    "graphic-and-brand-design",
+    "web-development"
+   ],
+   "summary": "Our own hackathon series for students in Nepal, with its brand, website, registration and admin built in-house.",
+   "problem": "Students in Nepal rarely get to work on a real industry problem under time pressure, with mentors and an audience. We wanted a hackathon series that does that, edition after edition, and needed a brand and a platform to run it.",
+   "approach": "We researched who the first edition should serve (Grade 11–12 students), designed the Prayogya identity, and built the website with team registration, partner requests, an editions archive and an admin panel so organisers can update everything without a developer. Registration emails reach organisers and team leaders automatically.",
+   "result": "Edition 01 is open for registration for 30 January 2027 in Kathmandu. The same platform will run later editions for other audiences without a rebuild.",
+   "metrics": [],
+   "url": "https://prayogya.blinkbuzz.com.np",
+   "status": "upcoming",
+   "featured": true,
+   "sort_order": 0,
+   "seo_description": "How BlinkBuzz designed and built Prayogya, a hackathon series and registration platform for students in Nepal."
+  },
+  {
+   "slug": "sample-clinic-booking-mvp",
+   "name": "Clinic booking MVP",
+   "tagline": "From feasibility study to a working booking app",
+   "client": "Sample project",
+   "is_sample": true,
+   "year": "",
+   "service_slugs": [
+    "research-and-development",
+    "product-development",
+    "product-design"
+   ],
+   "summary": "A sample project showing how research, design and development work together on one product.",
+   "problem": "A group of small clinics take appointments by phone. Patients wait on hold, and staff double-book when the line is busy. Before spending on an app, the owners want to know whether patients would actually book online.",
+   "approach": "A two-week feasibility study with patient interviews and a short survey, then clickable prototypes tested with patients and front-desk staff, then an MVP: online booking, SMS reminders and a staff dashboard, built in two-week cycles with a demo after each.",
+   "result": "This sample shows the shape of a typical engagement: a go / adjust / stop recommendation first, tested designs second, and a working first version third. Real results will replace it when client work can be published.",
+   "metrics": [],
+   "url": null,
+   "status": "past",
+   "featured": true,
+   "sort_order": 1,
+   "seo_description": "Sample project: how BlinkBuzz takes a clinic booking idea from feasibility study to MVP."
+  },
+  {
+   "slug": "sample-retail-sales-dashboard",
+   "name": "Retail sales dashboard",
+   "tagline": "Business intelligence from data the shop already had",
+   "client": "Sample project",
+   "is_sample": true,
+   "year": "",
+   "service_slugs": [
+    "research-and-development",
+    "software-and-mobile-apps"
+   ],
+   "summary": "A sample business intelligence project: cleaning and joining sales, stock and marketing data into one dashboard.",
+   "problem": "A retailer with three outlets keeps sales in a POS system, stock in spreadsheets and ad spend in Facebook. Managers cannot see which products, stores or campaigns actually make money.",
+   "approach": "Agree the five KPIs that matter, clean and join the three data sources, and build a dashboard with weekly trend and forecast views. Train the managers to read and update it themselves.",
+   "result": "This sample shows what a BI engagement delivers: agreed KPIs, cleaned datasets, a working dashboard and a trained team. It will be replaced with a real case study when one can be named.",
+   "metrics": [],
+   "url": null,
+   "status": "past",
+   "featured": false,
+   "sort_order": 2,
+   "seo_description": "Sample project: a business intelligence dashboard joining sales, stock and marketing data."
+  }
+ ],
+ "settings": {
+  "hero_kicker": "Research, development and design, from Kathmandu to anywhere",
+  "hero_subtitle": "We research what to build, build it, and design how people use it: one team from first question to finished product.",
+  "about_body": "Research tells you what to build, development builds it, and design shapes how people use it.",
+  "footer_tagline": "Research, product development and design for startups, businesses and organisations.",
+  "site_title": "BlinkBuzz · Research, product development and design",
+  "story_title": "From the classroom to the business room.",
+  "story_body": "*Draft: replace with the founders' own words in Admin → Content.*\n\nBlinkBuzz started the way a lot of good teams do: as classmates who kept ending up on the same projects. Group assignments turned into late-night builds, and the builds kept getting more ambitious.\n\nSomewhere along the way we noticed that we already worked like a company. One of us would dig into the research, another would design, another would build, and we trusted each other to deliver. When people outside class started asking us to make things for them, it felt natural to make it official.\n\nSo we went from the classroom to the business room. **Blink Buzz Creation** is that same team, now working for clients: researching what is worth building, building it, and designing it so people understand it on first use.\n\nOur first big project was our own: **Prayogya**, a hackathon series that gives students in Nepal a real industry problem, mentors and a stage. It is the kind of thing we wish we had when we were starting out.",
+  "values_list": [
+   {
+    "name": "Evidence first",
+    "text": "We find out what is worth building before we build it."
+   },
+   {
+    "name": "One team",
+    "text": "Research, design and development talk every day, so nothing is lost in a handover."
+   },
+   {
+    "name": "Plain honesty",
+    "text": "Real timelines, real results, and sample projects labelled as samples."
+   },
+   {
+    "name": "In it for the long run",
+    "text": "We stay on after launch to keep things working and improving."
+   }
+  ],
+  "careers_body": "We grew from a group of classmates, so we know what it is like to be starting out.\n\n**We'd like to hear from:**\n\n- Students and recent graduates in software, design, data or business\n- Freelancers who research, design or build\n- Agencies that want a partner for research, development or design work\n\nTell us what you do and what you want to work on, with a link to your work if you have one.",
+  "privacy_body": "*Draft: have this checked against the data-protection law in the markets you serve before launch.*\n\n## Who we are\nBlink Buzz Creation (\"BlinkBuzz\", \"we\") runs www.blinkbuzz.com.np. Contact: info@blinkbuzz.com.np, Kathmandu, Nepal.\n\n## What we collect\n- **Forms:** your name, email, and anything else you choose to send (phone, company, project details) when you use the contact, quote, careers or newsletter forms.\n- **Analytics:** only if you accept cookies, Google Analytics records anonymised usage such as pages visited, device type and approximate country.\n\n## Why we use it\n- To reply to your message or quote request, and to send you a copy of what you sent.\n- To send the newsletter, only if you subscribed. Every email has a way to unsubscribe.\n- To understand which pages are useful, only if you accepted analytics cookies.\n\nWe do not sell your data or use it for anything else.\n\n## Where it is kept\nForm submissions are stored securely with our hosting provider (Supabase) and in our business email. Analytics data is processed by Google.\n\n## How long we keep it\nEnquiries for up to 24 months after our last contact, subscribers until they unsubscribe, unless the law requires longer.\n\n## Your choices\nYou can ask to see, correct or delete your data at any time by emailing info@blinkbuzz.com.np. You can change your cookie choice from the \"Cookie settings\" link in the footer.",
+  "terms_body": "*Draft: have this reviewed before launch.*\n\n## Using this website\nThe content of www.blinkbuzz.com.np is for general information about Blink Buzz Creation and its services. It may change without notice.\n\n## Quotes and proposals\nA quote request is not a contract. Work starts only after both sides agree a written proposal or contract.\n\n## Intellectual property\nText, design, logos and images on this site belong to Blink Buzz Creation or are used with permission. Do not copy them without asking.\n\n## Sample projects\nProjects marked \"Sample project\" illustrate how we work. They are not named client work.\n\n## Links to other sites\nWe are not responsible for the content of websites we link to.\n\n## Contact\nQuestions about these terms: info@blinkbuzz.com.np."
+ }
+}

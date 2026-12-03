@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { uploadImage } from './upload';
+import { shrinkImage } from './kit';
 
-export default function ImageField({ value, onChange, folder }: { value: string | null; onChange: (v: string | null) => void; folder: string }) {
+export default function ImageField({ value, onChange, folder, max = 1600 }: { value: string | null; onChange: (v: string | null) => void; folder: string; max?: number }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   return (
@@ -20,7 +21,7 @@ export default function ImageField({ value, onChange, folder }: { value: string 
             setBusy(true);
             setErr('');
             try {
-              onChange(await uploadImage(f, folder));
+              onChange(await uploadImage(await shrinkImage(f, max), folder));
             } catch (x) {
               setErr(x instanceof Error ? x.message : 'Upload failed');
             } finally {
