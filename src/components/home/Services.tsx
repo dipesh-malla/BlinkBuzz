@@ -13,12 +13,12 @@ function Arrow() {
 
 function Large({ s, n, dark }: { s: Service; n: number; dark: boolean }) {
   return (
-    <article id={slug(s.title)} className={`group flex scroll-mt-28 flex-col rounded-[28px] p-8 sm:p-10 ${dark ? 'bg-forest text-ivory' : 'bg-white text-forest'}`}>
+    <article id={slug(s.title)} className={`group flex h-full scroll-mt-28 flex-col rounded-[28px] p-8 sm:p-10 ${dark ? 'bg-forest text-ivory' : 'bg-white text-forest'}`}>
       <div className="flex items-start justify-between gap-6">
         <span className={`font-display text-sm font-semibold ${dark ? 'text-citrus' : 'text-citrus-dark'}`}>{String(n).padStart(2, '0')}</span>
         <a href="#contact" data-subject={s.title} aria-label={`Ask about ${s.title}`}><Arrow /></a>
       </div>
-      <h3 className="display mt-10 max-w-[14ch] text-[clamp(1.9rem,3.2vw,2.75rem)] font-bold">{s.title}</h3>
+      <h3 className="display mt-10 min-h-[2em] max-w-[16ch] text-[clamp(1.9rem,3vw,2.6rem)] font-bold">{s.title}</h3>
       <p className={`mt-4 max-w-md text-[17px] leading-relaxed ${dark ? 'text-ivory/70' : 'text-forest/70'}`}>{s.summary}</p>
       {s.items.length > 0 && (
         <ul className={`mt-auto flex flex-wrap gap-2 pt-10 text-sm`}>
@@ -34,7 +34,7 @@ function Large({ s, n, dark }: { s: Service; n: number; dark: boolean }) {
 function Small({ s, n }: { s: Service; n: number }) {
   const [open, setOpen] = useState(false);
   return (
-    <article id={slug(s.title)} className="group flex scroll-mt-28 flex-col rounded-[22px] bg-ivory p-6 transition-colors hover:bg-white">
+    <article id={slug(s.title)} className="group flex h-full scroll-mt-28 flex-col rounded-[22px] bg-ivory p-6 transition-colors hover:bg-white">
       <div className="flex items-center justify-between">
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-forest transition-colors group-hover:bg-forest group-hover:text-ivory">
           <Icon name={s.icon} className="h-5 w-5" />
@@ -75,9 +75,9 @@ export default function Services({ services }: { services: Service[] }) {
           </p>
         </div>
 
-        <div className="mt-16 grid gap-4 lg:grid-cols-12">
-          {a && <div className="lg:col-span-7"><Large s={a} n={1} dark /></div>}
-          {b && <div className="lg:col-span-5"><Large s={b} n={2} dark={false} /></div>}
+        <div className="mt-16 grid items-stretch gap-4 lg:grid-cols-12">
+          {a && <div className="lg:col-span-6"><Large s={a} n={1} dark /></div>}
+          {b && <div className="lg:col-span-6"><Large s={b} n={2} dark={false} /></div>}
         </div>
         {rest.length > 0 && (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

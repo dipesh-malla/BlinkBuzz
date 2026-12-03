@@ -8,7 +8,7 @@ Separate from the hackathon site (`dipesh-malla/blinkbuzz-hackathon` → prayogy
 - **Hosting:** GitHub Pages via Actions, custom domain from `public/CNAME`
 
 ## What's on the site
-One-page home: Hero · About · What we do (services) · Projects (NIRX/Prayogya featured) · Team · Contact form.
+One-page home: Hero · About · What we do (services) · Projects (Prayogya featured) · Team · Contact form.
 Everything is editable at **/admin**: site text, hero numbers, socials, services, projects, team, photos, and contact-form messages.
 Sections with no published content (e.g. Team) are hidden automatically.
 

@@ -14,7 +14,7 @@ function Preview({ p }: { p: Project }) {
         <rect width="100%" height="100%" fill={`url(#g-${p.id})`} />
       </svg>
       <span className="absolute -right-4 -top-10 h-56 w-56 rounded-full bg-citrus/90 blur-[2px] transition-transform duration-700 group-hover:scale-110" aria-hidden="true" />
-      <span className="display relative text-[clamp(5rem,14vw,11rem)] font-bold leading-none text-ivory">{word}</span>
+      <span className="display relative text-[clamp(3.5rem,8.5vw,7.5rem)] font-bold leading-none text-ivory">{word}</span>
     </div>
   );
 }

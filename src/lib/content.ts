@@ -41,8 +41,8 @@ export const fallbackSettings: Settings = {
 export const fallbackProjects: Project[] = [
   {
     id: 'nirx',
-    name: 'NIRX · Prayogya',
-    tagline: 'Hackathon platform and event brand',
+    name: 'Prayogya',
+    tagline: 'Hackathon series, platform and event brand',
     summary:
       'Our own hackathon series for students in Nepal. We designed the brand, built the website with registration and an admin panel, and run each edition around a real industry problem. Edition 01 is in Kathmandu on 30 January 2027.',
     url: 'https://prayogya.blinkbuzz.com.np',
