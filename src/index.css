@@ -1,53 +1,69 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-night: #0b1913;
-  --color-forest: #17382b;
-  --color-forest-2: #1f4636;
-  --color-ivory: #f4f2e9;
-  --color-sage: #dde8dd;
-  --color-citrus: #ff851b;
-  --color-citrus-dark: #e46f0a;
-  --color-moss: #6d7d70;
+  --color-ivory: #f5f3ec;
+  --color-forest: #14251d;
+  --color-forest-2: #1d3529;
+  --color-forest-deep: #0d1813;
+  --color-sage: #e2e9df;
+  --color-sage-2: #cfdacb;
+  --color-citrus: #f28a3d;
+  --color-citrus-dark: #d9732a;
+  --color-moss: #68756c;
   --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.5rem;
 }
-
 body {
-  @apply bg-ivory font-sans text-night antialiased;
+  @apply bg-ivory font-sans text-forest antialiased;
+  font-feature-settings: 'ss01', 'cv11';
 }
-
 ::selection {
   background: var(--color-citrus);
-  color: var(--color-night);
+  color: var(--color-forest);
+}
+:focus-visible {
+  outline: 2px solid var(--color-citrus);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-/* Orange underline "thread" under key words */
-.thread {
-  background-image: linear-gradient(var(--color-citrus), var(--color-citrus));
-  background-repeat: no-repeat;
-  background-size: 100% 0.14em;
-  background-position: 0 92%;
-  padding-bottom: 0.04em;
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  line-height: 0.95;
 }
 
-.reveal {
-  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* One orchestrated load: hero lines rise in sequence */
+.rise {
+  animation: rise 0.9s var(--ease-out-soft) both;
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: none; }
 }
+/* Hero mark: the orange dot drifts slowly */
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-6px, -14px); }
+}
+.float-slow {
+  animation: float 11s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal { animation: none; }
+  .rise, .float, .float-slow { animation: none; }
   html { scroll-behavior: auto; }
 }
 
 .field {
-  @apply w-full rounded-xl border border-night/15 bg-white px-4 py-3 text-night outline-none transition placeholder:text-moss/70 focus:border-citrus focus:ring-2 focus:ring-citrus/25;
+  @apply w-full rounded-xl border border-forest/15 bg-white px-4 py-3 text-forest outline-none transition placeholder:text-moss/70 focus:border-citrus focus:ring-2 focus:ring-citrus/25;
 }

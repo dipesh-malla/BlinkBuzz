@@ -8,7 +8,7 @@ type Row = Record<string, unknown> & { id: string; sort_order: number; published
 export type Field = {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'url' | 'select' | 'checkbox' | 'image' | 'icon';
+  type: 'text' | 'textarea' | 'url' | 'select' | 'checkbox' | 'image' | 'icon' | 'list';
   options?: string[];
   required?: boolean;
 };
@@ -139,7 +139,8 @@ function RowForm({ row, fields, folder, table, onSaved, onDelete, onError }: {
     const patch: Record<string, unknown> = {};
     for (const f of fields) {
       const v = draft[f.key];
-      patch[f.key] = (f.type === 'url' || f.type === 'image') && v === '' ? null : v;
+      patch[f.key] =
+        f.type === 'list' ? ((v as string[] | undefined) ?? []).map((x) => x.trim()).filter(Boolean) : (f.type === 'url' || f.type === 'image') && v === '' ? null : v;
     }
     const { data, error } = await supabase.from(table).update(patch).eq('id', row.id).select().single();
     setSaving(false);
@@ -155,6 +156,12 @@ function RowForm({ row, fields, folder, table, onSaved, onDelete, onError }: {
           {f.type === 'text' && <input className="field" required={f.required} value={String(draft[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value)} />}
           {f.type === 'url' && <input className="field" type="url" placeholder="https://" value={String(draft[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value)} />}
           {f.type === 'textarea' && <textarea className="field" rows={4} value={String(draft[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value)} />}
+          {f.type === 'list' && (
+            <>
+              <textarea className="field" rows={6} value={((draft[f.key] as string[] | undefined) ?? []).join('\n')} onChange={(e) => set(f.key, e.target.value.split('\n'))} />
+              <span className="mt-1 block text-xs text-moss">One item per line.</span>
+            </>
+          )}
           {f.type === 'select' && (
             <select className="field" value={String(draft[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value)}>
               {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}

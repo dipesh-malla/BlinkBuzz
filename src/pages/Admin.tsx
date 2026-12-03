@@ -81,13 +81,14 @@ export default function Admin() {
           <ListEditor
             table="services"
             title="Services"
-            hint="Only published services appear on the site. Drafts stay hidden."
+            hint="Only published services appear on the site. The first two get the large cards."
             fields={[
               { key: 'title', label: 'Title', type: 'text', required: true },
               { key: 'summary', label: 'Summary', type: 'textarea' },
+              { key: 'items', label: "What's included", type: 'list' },
               { key: 'icon', label: 'Icon', type: 'icon' },
             ]}
-            blank={{ title: 'New service', summary: '', icon: 'spark', published: false }}
+            blank={{ title: 'New service', summary: '', icon: 'spark', items: [], published: false }}
           />
         )}
         {tab === 'Projects' && (

@@ -25,6 +25,7 @@ export type Service = {
   title: string;
   summary: string;
   icon: string;
+  items: string[];
   sort_order: number;
   published: boolean;
 };

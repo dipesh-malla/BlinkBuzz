@@ -5,12 +5,11 @@ import ImageField from './ImageField';
 
 const text: { key: keyof Settings; label: string; area?: boolean; help?: string }[] = [
   { key: 'hero_kicker', label: 'Hero label' },
-  { key: 'hero_title', label: 'Hero headline' },
-  { key: 'hero_highlight', label: 'Underlined word(s) in headline', help: 'Must appear exactly in the headline.' },
+  { key: 'hero_title', label: 'Hero headline', help: 'Each sentence goes on its own line; the second is shown lighter.' },
   { key: 'hero_subtitle', label: 'Hero intro', area: true },
-  { key: 'about_title', label: 'About heading' },
-  { key: 'about_body', label: 'About text', area: true },
-  { key: 'mission', label: 'Mission statement', area: true },
+  { key: 'about_title', label: 'Intro statement' },
+  { key: 'about_body', label: 'Intro paragraph', area: true },
+  { key: 'mission', label: 'Why BlinkBuzz (centre line)', area: true },
   { key: 'email', label: 'Contact email' },
   { key: 'phone', label: 'Phone' },
   { key: 'address', label: 'Address' },
