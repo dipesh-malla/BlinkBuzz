@@ -20,7 +20,7 @@ const FILTERS: { label: string; slug: string | null }[] = [
 export default function Portfolio() {
   const { projects, services, sections, settings } = useSiteContent();
   const [f, setF] = useState<string | null>(null);
-  useSeo({ path: '/portfolio', title: 'Our work', description: 'Projects by Blink Buzz Creation: Prayogya and sample projects that show how we research, design and build.' });
+  useSeo({ path: '/portfolio', title: 'Our Work & Case Studies', description: 'Projects by Blink Buzz Creation: Prayogya and sample projects that show how we research, design and build.' });
   const contact = withDefaults<any>(sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!);
   const list = [...projects].sort((a, b) => Number(a.is_sample) - Number(b.is_sample) || a.sort_order - b.sort_order).filter((p) => !f || p.service_slugs.includes(f));
   const name = (slug: string) => services.find((s) => s.slug === slug)?.title.split(' &')[0] ?? slug;

@@ -11,7 +11,7 @@ import Contact from '../components/sections/Contact';
 
 export default function About() {
   const { settings: s, team, sections, services, projects } = useSiteContent();
-  useSeo({ path: '/about', title: 'About us', description: `${s.legal_name} started as classmates in Kathmandu who kept building together. One team for research, design and development.` });
+  useSeo({ path: '/about', title: 'About Us', description: `${s.legal_name} is a software and digital product company in Kathmandu, started by classmates who kept building together. One team for research, design and development.` });
   const sec = (k: SectionKind) => withDefaults<any>(sections.find((x) => x.kind === k) ?? fallbackSections.find((x) => x.kind === k)!);
   const values = s.values_list ?? [];
   const pr = projects.find((p) => p.slug === 'prayogya');

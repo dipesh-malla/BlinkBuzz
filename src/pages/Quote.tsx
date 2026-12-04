@@ -22,7 +22,7 @@ export default function Quote() {
   const [state, setState] = useState<'form' | 'sending' | 'sent'>('form');
   const guard = useSpamGuard();
   const top = useRef<HTMLDivElement>(null);
-  useSeo({ path: '/quote', title: 'Get a quote', description: 'Tell us about your research, development or design project and get a proposal from BlinkBuzz.' });
+  useSeo({ path: '/quote', title: 'Get a quote', description: 'Tell us about your project and get a proposal from Blink Buzz Creation.', noindex: true });
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const go = (n: number) => {

@@ -11,7 +11,7 @@ import Contact from '../components/sections/Contact';
 
 export default function Services() {
   const { services, sections, settings } = useSiteContent();
-  useSeo({ path: '/services', title: 'Services', description: 'Web development, software and mobile apps, brand identity, UI/UX design, testing, SEO and maintenance, with research and development built in. BlinkBuzz, Kathmandu.' });
+  useSeo({ path: '/services', title: 'Services: Web, App, Software & Design in Nepal', description: 'Web development, mobile apps and software, brand identity, UI/UX design, software testing, SEO and maintenance, with research and development built in. Blink Buzz Creation, Kathmandu.' });
   const sec = (k: SectionKind) => withDefaults<any>(sections.find((x) => x.kind === k) ?? fallbackSections.find((x) => x.kind === k)!);
   const list = services.filter((s) => s.grp !== 'rd');
   return (

@@ -8,7 +8,7 @@ import { useSeo } from '../lib/seo';
 
 export default function Contact() {
   const { settings: s, services, sections } = useSiteContent();
-  useSeo({ path: '/contact', title: 'Contact', description: `Get in touch with ${s.legal_name}: email, phone and a contact form. We reply within two working days.` });
+  useSeo({ path: '/contact', title: 'Contact Us', description: `Contact ${s.legal_name} in Kathmandu about a website, app, software or brand project. Email, phone or the contact form; we reply within two working days.` });
   // same text as the home page contact section, so it's edited in one place
   const sec = sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!;
   return (

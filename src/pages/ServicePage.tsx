@@ -25,16 +25,24 @@ export default function ServicePage() {
     path: `/services/${slug}`,
     title: s?.seo_title || s?.title,
     description: s?.seo_description || s?.summary,
-    jsonLd: s && {
-      '@context': 'https://schema.org',
-      '@type': 'Service',
-      name: s.title,
-      description: s.summary,
-      serviceType: s.title,
-      areaServed: 'Worldwide',
-      provider: { '@type': 'Organization', name: settings.legal_name, url: SITE_URL },
-      url: `${SITE_URL}/services/${s.slug}`,
-    },
+    jsonLd: s && [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: s.title,
+        description: s.seo_description || s.summary,
+        serviceType: s.title,
+        areaServed: ['Nepal', 'Worldwide'],
+        provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: settings.legal_name, url: SITE_URL },
+        url: `${SITE_URL}/services/${s.slug}`,
+        ...(s.offerings.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: s.title, itemListElement: s.offerings.map((o) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: o.title, description: o.text } })) } } : {}),
+      },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services` },
+        { '@type': 'ListItem', position: 3, name: s.title, item: `${SITE_URL}/services/${s.slug}` },
+      ] },
+    ],
   });
   useEffect(() => {
     if (s) track('service_view', { service: s.slug });

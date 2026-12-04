@@ -12,7 +12,7 @@ export default function Insights() {
   const cat = params.get('category') ?? '';
   const list = cat ? posts.filter((p) => p.category === cat) : posts;
   const [lead, ...rest] = list;
-  useSeo({ path: '/insights', title: 'Insights', description: 'Articles on research, business intelligence, product building and design from the BlinkBuzz team.' });
+  useSeo({ path: '/insights', title: 'Insights', description: 'Articles on research, business intelligence, product building and design from the Blink Buzz Creation team.' });
 
   return (
     <>

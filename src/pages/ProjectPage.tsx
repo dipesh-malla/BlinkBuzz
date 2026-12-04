@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
 import { withDefaults, fallbackSections } from '../lib/home';
-import { useSeo } from '../lib/seo';
+import { SITE_URL, useSeo } from '../lib/seo';
 import { Gradients, Orbit } from '../components/sections/shared';
 import PageTop, { BlockHead } from '../components/sections/PageTop';
 import Contact from '../components/sections/Contact';
@@ -15,7 +15,20 @@ export default function ProjectPage() {
   const { slug = '' } = useParams();
   const { projects, services, sections, settings, loading } = useSiteContent();
   const p = projects.find((x) => x.slug === slug);
-  useSeo({ path: `/portfolio/${slug}`, title: p?.name, description: p?.seo_description || p?.summary, image: p?.image_url });
+  useSeo({
+    path: `/portfolio/${slug}`,
+    title: p ? `${p.name}${p.is_sample ? ' (sample project)' : ' case study'}` : undefined,
+    description: p?.seo_description || p?.summary,
+    image: p?.image_url,
+    jsonLd: p && [
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url: `${SITE_URL}/portfolio/${p.slug}`, ...(p.image_url ? { image: SITE_URL + p.image_url } : {}), creator: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Blink Buzz Creation' } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/portfolio` },
+        { '@type': 'ListItem', position: 3, name: p.name, item: `${SITE_URL}/portfolio/${p.slug}` },
+      ] },
+    ],
+  });
   if (!p) return loading ? <div className="min-h-screen" /> : <NotFound />;
   const used = p.service_slugs.map((s) => services.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
   const more = projects.filter((x) => x.id !== p.id).slice(0, 2);

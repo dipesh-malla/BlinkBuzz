@@ -23,6 +23,7 @@ export default function PostPage() {
   useSeo({
     path: `/insights/${slug}`,
     title: post?.title,
+    type: 'article',
     description: post?.seo_description || post?.excerpt,
     image: post?.cover_url,
     jsonLd: post ? { '@context': 'https://schema.org', '@type': 'Article', headline: post.title, datePublished: post.published_at, author: { '@type': 'Person', name: post.author || settings.company_name }, publisher: { '@type': 'Organization', name: settings.legal_name }, image: post.cover_url ?? undefined, mainEntityOfPage: url } : undefined,

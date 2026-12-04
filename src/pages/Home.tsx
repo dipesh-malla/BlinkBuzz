@@ -23,16 +23,26 @@ export default function Home() {
   useSeo({
     path: '/',
     description: s.hero_subtitle,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: s.legal_name,
-      alternateName: s.company_name,
-      url: SITE_URL,
-      email: s.email,
-      address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' },
-      sameAs: Object.values(s.socials ?? {}).filter(Boolean),
-    },
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: s.legal_name,
+        alternateName: s.company_name,
+        description: s.footer_tagline,
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon-512.png`,
+        image: `${SITE_URL}/og/default.jpg`,
+        email: s.email,
+        ...(s.phone ? { telephone: s.phone } : {}),
+        address: { '@type': 'PostalAddress', addressLocality: 'Kathmandu', addressCountry: 'NP' },
+        areaServed: ['Nepal', 'Worldwide'],
+        knowsAbout: site.services.map((x) => x.title),
+        sameAs: Object.values(s.socials ?? {}).filter(Boolean),
+      },
+      { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: s.legal_name, alternateName: s.company_name, url: SITE_URL, publisher: { '@id': `${SITE_URL}/#organization` } },
+    ],
   });
 
   const list = [...sections].filter((x) => x.visible && !x.removed_at).sort((a, b) => a.position - b.position);
