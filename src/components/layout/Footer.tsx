@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../Logo';
+import '../../styles/home.css';
 import { useSiteContent } from '../../lib/content';
 import { supabase, supabaseReady } from '../../lib/supabase';
 import { track } from '../../lib/analytics';
@@ -20,79 +21,100 @@ function Newsletter() {
     const email = String(new FormData(form).get('email') ?? '').trim();
     if (!supabaseReady) return setState('error');
     setState('busy');
-    const { error } = await supabase.from('subscribers').insert({ email, consent_text: CONSENT });
+    const id = crypto.randomUUID();
+    const { error } = await supabase.from('subscribers').insert({ id, email, consent_text: CONSENT });
     if (error && error.code !== '23505') {
       setErr('That didn’t work. Check the address and try again.');
       return setState('error');
     }
+    if (!error) supabase.functions.invoke('notify', { body: { kind: 'subscriber', id } }).catch(() => {});
     track('newsletter_signup');
     setState('done');
   }
 
-  if (state === 'done') return <p className="text-sm text-ivory">You're on the list. Thanks for subscribing.</p>;
+  if (state === 'done') return <p style={{ fontSize: 13, color: '#F5F3EC', marginTop: 12 }}>You're on the list. Thanks for subscribing.</p>;
   return (
-    <form onSubmit={onSubmit} className="relative">
-      <label htmlFor="nl-email" className="text-sm font-semibold text-ivory">Insights by email</label>
-      <p className="mt-1 text-sm">Occasional notes on research, building and design. No spam.</p>
-      <div className="mt-4 flex gap-2">
-        <input id="nl-email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" className="min-w-0 flex-1 rounded-full border border-ivory/15 bg-ivory/[.06] px-4 py-2.5 text-sm text-ivory placeholder:text-ivory/40 outline-none focus:border-citrus" />
-        <button disabled={state === 'busy'} className="shrink-0 rounded-full bg-citrus px-4 py-2.5 sm:px-5 text-sm font-semibold text-forest hover:bg-citrus-dark disabled:opacity-60">{state === 'busy' ? '…' : 'Subscribe'}</button>
+    <form onSubmit={onSubmit} style={{ position: 'relative' }}>
+      <label htmlFor="nl-email" className="sr-only">Email address</label>
+      <div className="nl">
+        <input id="nl-email" name="email" type="email" required autoComplete="email" placeholder="Your email address" />
+        <button disabled={state === 'busy'} aria-label="Subscribe">{state === 'busy' ? '…' : '→'}</button>
       </div>
       {guard.honeypot}
-      <p className="mt-2 text-xs text-ivory/45">{CONSENT} <Link to="/privacy" className="underline">Privacy</Link>.</p>
-      {state === 'error' && <p className="mt-1 text-xs text-[#ffb4a0]" role="alert">{err || 'Sign-up isn’t available right now.'}</p>}
+      <p className="consent">{CONSENT} <Link to="/privacy">Privacy</Link>.</p>
+      {state === 'error' && <p className="consent" style={{ color: '#ffb4a0' }} role="alert">{err || 'Sign-up isn’t available right now.'}</p>}
     </form>
   );
 }
+
+const ICON: Record<string, string> = { linkedin: 'in', facebook: 'f', instagram: 'ig', youtube: 'yt', x: 'x', twitter: 'x', tiktok: 'tt', github: 'gh' };
 
 export default function Footer() {
   const { settings: s, services, posts } = useSiteContent();
   const socials = Object.entries(s.socials ?? {}).filter(([, v]) => v);
   return (
-    <footer className="bg-forest-deep pb-10 pt-16 text-ivory/60">
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <Link to="/" aria-label="BlinkBuzz home"><Logo /></Link>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed">{s.footer_tagline}</p>
-            <div className="mt-8 max-w-sm"><Newsletter /></div>
-          </div>
-          <nav className="md:col-span-3 md:col-start-6" aria-label="Services">
-            <p className="text-sm font-semibold text-ivory">Services</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {services.map((x) => <li key={x.slug}><Link to={`/services/${x.slug}`} className="hover:text-ivory">{x.title}</Link></li>)}
-            </ul>
-          </nav>
-          <nav className="md:col-span-2" aria-label="Company">
-            <p className="text-sm font-semibold text-ivory">Company</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              <li><Link to="/about" className="hover:text-ivory">About</Link></li>
-              <li><Link to="/portfolio" className="hover:text-ivory">Work</Link></li>
-              {posts.length > 0 && <li><Link to="/insights" className="hover:text-ivory">Insights</Link></li>}
-              <li><Link to="/careers" className="hover:text-ivory">Careers</Link></li>
-              <li><Link to="/contact" className="hover:text-ivory">Contact</Link></li>
-              <li><Link to="/quote" className="hover:text-ivory">Get a quote</Link></li>
-            </ul>
-          </nav>
-          <div className="md:col-span-2">
-            <p className="text-sm font-semibold text-ivory">Contact</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              <li><a href={`mailto:${s.email}`} className="hover:text-ivory">{s.email}</a></li>
-              {s.phone && <li><a href={`tel:${s.phone.replace(/\s/g, '')}`} className="hover:text-ivory">{s.phone}</a></li>}
-              <li>{s.address}</li>
-              {socials.map(([k, v]) => <li key={k}><a href={v} target="_blank" rel="noopener noreferrer" className="capitalize hover:text-ivory">{k}</a></li>)}
-            </ul>
-          </div>
-        </div>
-        <div className="mt-14 flex flex-col gap-3 border-t border-ivory/10 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {s.legal_name}. {s.address}.</p>
-          <div className="flex flex-wrap gap-5">
-            <Link to="/privacy" className="hover:text-ivory">Privacy policy</Link>
-            <Link to="/terms" className="hover:text-ivory">Terms</Link>
-            <button onClick={() => window.dispatchEvent(new Event('bb-cookie-settings'))} className="hover:text-ivory">Cookie settings</button>
-          </div>
-        </div>
+    <div className="hp">
+      <div className="prefoot" aria-hidden="true">
+        <svg viewBox="0 0 1440 150" preserveAspectRatio="none">
+          <path d="M0 70 C 260 20, 520 110, 820 70 C 1080 36, 1280 96, 1440 50 L1440 150 L0 150 Z" fill="#CFDACB" opacity=".6" />
+          <path d="M0 110 C 300 70, 620 140, 940 104 C 1180 78, 1330 120, 1440 96 L1440 150 L0 150 Z" fill="#14251D" />
+        </svg>
       </div>
-    </footer>
+      <footer>
+        <div className="fr ribbon" aria-hidden="true" />
+        <div className="wrap">
+          <div>
+            <Link to="/" aria-label="BlinkBuzz home"><Logo /></Link>
+            <p style={{ marginTop: 14, fontSize: 13, maxWidth: 250 }}>{s.footer_tagline}</p>
+            {socials.length > 0 && (
+              <div className="soc">
+                {socials.map(([k, v]) => <a key={k} href={v} target="_blank" rel="noopener noreferrer" aria-label={k}>{ICON[k.toLowerCase()] ?? k.slice(0, 2)}</a>)}
+              </div>
+            )}
+          </div>
+          <nav aria-label="Services">
+            <h5>Services</h5>
+            <ul>{services.filter((x) => x.grp !== 'rd').map((x) => <li key={x.slug}><Link to={`/services/${x.slug}`}>{x.title}</Link></li>)}</ul>
+          </nav>
+          <nav aria-label="Company">
+            <h5>Company</h5>
+            <ul>
+              <li><Link to="/about">About Us</Link></li>
+              <li><Link to="/about#process">Our Process</Link></li>
+              <li><Link to="/portfolio">Work</Link></li>
+              {posts.length > 0 && <li><Link to="/insights">Insights</Link></li>}
+              <li><Link to="/careers">Careers</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Support">
+            <h5>Support</h5>
+            <ul>
+              <li><Link to="/services/research-and-development">Research &amp; Development</Link></li>
+              <li><Link to="/#faq">FAQs</Link></li>
+              <li><Link to="/quote">Get a Quote</Link></li>
+              <li><Link to="/contact">Contact Us</Link></li>
+            </ul>
+          </nav>
+          <div>
+            <h5>Subscribe to our newsletter</h5>
+            <p style={{ fontSize: 12.5 }}>Occasional notes on research, building and design.</p>
+            <Newsletter />
+            <p style={{ fontSize: 12.5, marginTop: 22 }}>
+              <a href={`mailto:${s.email}`}>{s.email}</a>
+              {s.phone && <><br /><a href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></>}
+              <br />{s.address}
+            </p>
+          </div>
+        </div>
+        <div className="bot">
+          <span>© {new Date().getFullYear()} {s.legal_name}. All rights reserved.</span>
+          <span className="links">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms &amp; Conditions</Link>
+            <button onClick={() => window.dispatchEvent(new Event('bb-cookie-settings'))}>Cookie settings</button>
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }

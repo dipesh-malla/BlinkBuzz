@@ -2,23 +2,25 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseReady } from '../lib/supabase';
 import Logo from '../components/Logo';
+import { Route, Routes, Navigate } from 'react-router-dom';
 import SettingsEditor from '../admin/SettingsEditor';
-import MessagesView from '../admin/MessagesView';
 import BrandAdmin from '../admin/BrandAdmin';
 import QuotesView from '../admin/QuotesView';
 import SubscribersView from '../admin/SubscribersView';
 import SeoAdmin from '../admin/SeoAdmin';
+import IntegrationsCard from '../admin/IntegrationsCard';
 import { InsightsAdmin, ServicesAdmin, TeamAdmin, WorkAdmin } from '../admin/editors';
-import SettingsAdmin from '../admin/SettingsAdmin';
-
-const tabs = ['Quotes', 'Messages', 'Content', 'Services', 'Work', 'Insights', 'Team', 'Subscribers', 'SEO', 'Brand', 'Settings'] as const;
-type Tab = (typeof tabs)[number];
+import { FaqsAdmin, TestimonialsAdmin } from '../admin/content';
+import AdminShell, { PageTop, card, type NavGroup } from '../admin/AdminShell';
+import Dashboard from '../admin/Dashboard';
+import SectionsAdmin from '../admin/SectionsAdmin';
+import Inbox from '../admin/Inbox';
+import EmailAdmin from '../admin/EmailAdmin';
 
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [tab, setTab] = useState<Tab>('Quotes');
 
   useEffect(() => {
     document.title = 'Admin · BlinkBuzz';
@@ -58,48 +60,88 @@ export default function Admin() {
       </Shell>
     );
 
+  return <AdminApp session={session} />;
+}
+
+function AdminApp({ session }: { session: Session }) {
+  const [counts, setCounts] = useState({ msgs: 0, quotes: 0, faqs: 0, services: 0, sections: 0 });
+  useEffect(() => {
+    Promise.all([
+      supabase.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      supabase.from('faqs').select('id', { count: 'exact', head: true }),
+      supabase.from('services').select('id', { count: 'exact', head: true }),
+      supabase.from('home_sections').select('key', { count: 'exact', head: true }).is('removed_at', null),
+    ]).then(([m, q, f, s, h]) => setCounts({ msgs: m.count ?? 0, quotes: q.count ?? 0, faqs: f.count ?? 0, services: s.count ?? 0, sections: h.count ?? 0 }));
+  }, []);
+
+  const groups: NavGroup[] = [
+    { items: [{ to: '/admin', label: 'Dashboard', icon: 'dash' }] },
+    { label: 'Website', items: [
+      { to: '/admin/sections', label: 'Home page sections', icon: 'home', badge: counts.sections },
+      { to: '/admin/pages', label: 'Pages and site text', icon: 'pages' },
+      { to: '/admin/services', label: 'Services', icon: 'svc', badge: counts.services },
+      { to: '/admin/work', label: 'Work and case studies', icon: 'work' },
+      { to: '/admin/testimonials', label: 'Testimonials', icon: 'quote' },
+      { to: '/admin/faqs', label: 'FAQs', icon: 'faq', badge: counts.faqs },
+      { to: '/admin/insights', label: 'Insights', icon: 'ins' },
+      { to: '/admin/team', label: 'Our story and team', icon: 'team' },
+    ] },
+    { label: 'Inbox', items: [
+      { to: '/admin/messages', label: 'Messages', icon: 'inbox', badge: counts.msgs },
+      { to: '/admin/quotes', label: 'Quote requests', icon: 'quoteR', badge: counts.quotes },
+      { to: '/admin/subscribers', label: 'Subscribers', icon: 'subs' },
+    ] },
+    { label: 'Settings', items: [
+      { to: '/admin/brand', label: 'Brand and contact', icon: 'brand' },
+      { to: '/admin/email', label: 'Email notifications', icon: 'mail' },
+      { to: '/admin/seo', label: 'SEO', icon: 'seo' },
+      { to: '/admin/integrations', label: 'Integrations', icon: 'plug' },
+      { to: '/admin/admins', label: 'Admins', icon: 'shield' },
+    ] },
+  ];
+
+  const wrap = (crumb: string, title: string, el: React.ReactNode) => <><PageTop crumb={crumb} title={title} />{el}</>;
   return (
-    <div className="min-h-screen bg-ivory">
-      <header className="border-b border-forest/10 bg-ivory/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <a href="/" className="flex items-center gap-3">
-            <Logo tone="light" />
-            <span className="rounded-full bg-forest px-3 py-1 text-xs font-semibold text-ivory">Admin</span>
-          </a>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-moss sm:inline">{session.user.email}</span>
-            <button onClick={() => supabase.auth.signOut()} className="rounded-full border border-forest/20 px-4 py-1.5 font-medium hover:border-forest/50">Sign out</button>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label="Admin sections">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t ? 'border-forest bg-forest text-ivory' : 'border-forest/15 text-forest/70 hover:text-forest'}`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8">
-        {tab === 'Quotes' && <QuotesView />}
-        {tab === 'Messages' && <MessagesView />}
-        {tab === 'Content' && <SettingsEditor />}
-        {tab === 'Services' && <ServicesAdmin />}
-        {tab === 'Work' && <WorkAdmin />}
-        {tab === 'Insights' && <InsightsAdmin />}
-        {tab === 'Team' && <TeamAdmin />}
-        {tab === 'Subscribers' && <SubscribersView />}
-        {tab === 'SEO' && <SeoAdmin />}
-        {tab === 'Brand' && <BrandAdmin />}
-        {tab === 'Settings' && <SettingsAdmin />}
-        </div>
-      </main>
+    <AdminShell groups={groups} session={session}>
+      <Routes>
+        <Route index element={<Dashboard name={String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? '')} />} />
+        <Route path="sections" element={<SectionsAdmin />} />
+        <Route path="pages" element={wrap('Website', 'Pages and site text', <SettingsEditor />)} />
+        <Route path="services" element={wrap('Website', 'Services', <ServicesAdmin />)} />
+        <Route path="work" element={wrap('Website', 'Work and case studies', <WorkAdmin />)} />
+        <Route path="testimonials" element={wrap('Website', 'Testimonials', <TestimonialsAdmin />)} />
+        <Route path="faqs" element={wrap('Website', 'FAQs', <FaqsAdmin />)} />
+        <Route path="insights" element={wrap('Website', 'Insights', <InsightsAdmin />)} />
+        <Route path="team" element={wrap('Website', 'Our story and team', <TeamAdmin />)} />
+        <Route path="messages" element={<Inbox onCount={(n) => setCounts((c) => (c.msgs === n ? c : { ...c, msgs: n }))} />} />
+        <Route path="quotes" element={wrap('Inbox', 'Quote requests', <QuotesView />)} />
+        <Route path="subscribers" element={wrap('Inbox', 'Subscribers', <SubscribersView />)} />
+        <Route path="brand" element={wrap('Settings', 'Brand and contact', <BrandAdmin />)} />
+        <Route path="email" element={<EmailAdmin />} />
+        <Route path="seo" element={wrap('Settings', 'SEO', <SeoAdmin />)} />
+        <Route path="integrations" element={wrap('Settings', 'Integrations', <IntegrationsCard />)} />
+        <Route path="admins" element={wrap('Settings', 'Admins', <Admins session={session} />)} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    </AdminShell>
+  );
+}
+
+function Admins({ session }: { session: Session }) {
+  return (
+    <div className={`${card} max-w-2xl space-y-4 text-[14px]`}>
+      <p>You are signed in as <b>{session.user.email}</b>, an admin.</p>
+      <div>
+        <p className="font-semibold">To add another admin</p>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-forest/80">
+          <li>Ask them to sign up or be invited in Supabase → Authentication → Users.</li>
+          <li>Copy their user ID from that list.</li>
+          <li>In Supabase → Table editor → <code className="rounded bg-sage px-1">admins</code>, add a row with that user ID.</li>
+        </ol>
+      </div>
+      <p className="text-moss">Your user ID: <code className="break-all rounded bg-sage px-1.5 py-0.5 text-xs">{session.user.id}</code></p>
+      <p className="text-moss">For safety, switch off public sign-ups in Supabase → Authentication → Sign in / Providers once your team has accounts.</p>
     </div>
   );
 }

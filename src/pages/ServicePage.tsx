@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../components/Icon';
-import ProjectCard from '../components/ProjectCard';
 import { ClosingCta, Container, Faqs, PageHero, QuoteButton } from '../components/ui';
 import { serviceBySlug, useSiteContent } from '../lib/content';
 import { SITE_URL, useSeo } from '../lib/seo';
@@ -11,13 +10,12 @@ import NotFound from './NotFound';
 /**
  * One template for every service page, in the order set by the requirements (section 6.1):
  * outcome headline → who it's for → what's offered → how it runs → what you receive →
- * (engagement models, technology) → proof → trust → questions → related services → closing prompt.
+ * (engagement models, technology) → trust → questions → related services → closing prompt.
  */
 export default function ServicePage() {
   const { slug = '' } = useParams();
-  const { services, projects, settings, loading } = useSiteContent();
+  const { services, settings, loading } = useSiteContent();
   const s = serviceBySlug(services, slug);
-  const proof = projects.filter((p) => p.service_slugs.includes(slug)).slice(0, 2);
   const related = (s?.related_slugs ?? []).map((r) => serviceBySlug(services, r)).filter(Boolean);
 
   useSeo({
@@ -168,18 +166,6 @@ export default function ServicePage() {
                   </ul>
                 </div>
               )}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {/* 6. Proof */}
-      {proof.length > 0 && (
-        <section className="bg-forest py-20 text-ivory sm:py-28">
-          <Container>
-            <h2 className="display max-w-[16ch] text-[clamp(2rem,4.4vw,3.6rem)] font-bold">Work that shows how we do it</h2>
-            <div className="mt-12 grid gap-10 md:grid-cols-2">
-              {proof.map((p) => <ProjectCard key={p.id} p={p} services={services} dark />)}
             </div>
           </Container>
         </section>

@@ -5,10 +5,10 @@ import Icon from '../Icon';
 import { useSiteContent } from '../../lib/content';
 
 const links = [
+  { to: '/#solutions', label: 'Solutions' },
   { to: '/portfolio', label: 'Work' },
   { to: '/about', label: 'About' },
   { to: '/insights', label: 'Insights' },
-  { to: '/contact', label: 'Contact' },
 ];
 
 export default function Header() {
@@ -18,8 +18,8 @@ export default function Header() {
   const [menu, setMenu] = useState(false);
   const [mega, setMega] = useState(false);
   const megaRef = useRef<HTMLDivElement>(null);
-  const core = services.filter((s) => s.grp === 'core');
-  const spec = services.filter((s) => s.grp === 'specialist');
+  const core = services.filter((s) => s.grp !== 'rd');
+  const rd = services.find((s) => s.grp === 'rd');
   const nav = links.filter((l) => l.to !== '/insights' || posts.length > 0);
 
   useEffect(() => {
@@ -52,7 +52,8 @@ export default function Header() {
     document.body.style.overflow = menu ? 'hidden' : '';
   }, [menu]);
 
-  const linkCls = ({ isActive }: { isActive: boolean }) => `text-[15px] font-medium transition ${isActive ? 'text-forest' : 'text-forest/70 hover:text-forest'}`;
+  const linkCls = ({ isActive }: { isActive: boolean }) =>
+    `relative text-[14.5px] font-medium transition after:absolute after:inset-x-0 after:-bottom-2 after:h-0.5 after:rounded after:bg-citrus after:transition-opacity ${isActive ? 'text-forest after:opacity-100' : 'text-forest/75 after:opacity-0 hover:text-forest'}`;
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${scrolled || mega ? 'bg-ivory/95 shadow-[0_1px_0_rgba(20,37,29,.08)] backdrop-blur-md' : ''}`}>
@@ -60,6 +61,7 @@ export default function Header() {
         <Link to="/" aria-label="BlinkBuzz home"><Logo tone="light" /></Link>
 
         <div className="hidden items-center gap-9 lg:flex">
+          <NavLink to="/" end className={linkCls}>Home</NavLink>
           <div ref={megaRef} className="relative">
             <button
               className={`flex items-center gap-1.5 text-[15px] font-medium transition ${pathname.startsWith('/services') ? 'text-forest' : 'text-forest/70 hover:text-forest'}`}
@@ -74,25 +76,30 @@ export default function Header() {
               <div id="mega-menu" className="absolute left-1/2 top-full mt-5 w-[760px] -translate-x-[38%] overflow-hidden rounded-3xl bg-white shadow-[0_30px_70px_-25px_rgba(20,37,29,.4)] ring-1 ring-forest/5">
                 <div className="grid grid-cols-[1.35fr_1fr]">
                   <div className="p-4">
-                    <p className="px-3 pb-2 pt-1 text-xs font-medium text-moss">Core service lines</p>
+                    <p className="px-3 pb-2 pt-1 text-xs font-medium text-moss">Our services</p>
                     {core.map((s) => (
-                      <Link key={s.slug} to={`/services/${s.slug}`} className="group flex gap-4 rounded-2xl p-3 transition hover:bg-sage">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest text-ivory transition group-hover:bg-citrus group-hover:text-forest"><Icon name={s.icon} className="h-5 w-5" /></span>
+                      <Link key={s.slug} to={`/services/${s.slug}`} className="group flex items-center gap-3.5 rounded-2xl px-3 py-2 transition hover:bg-sage">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FBF7EF]">
+                          {s.image_url ? <img src={s.image_url} alt="" className="h-9 w-9 object-contain mix-blend-multiply" /> : <Icon name={s.icon} className="h-5 w-5" />}
+                        </span>
                         <span>
-                          <span className="block font-display font-semibold">{s.title}</span>
-                          <span className="mt-0.5 block text-[13px] leading-snug text-moss">{s.summary}</span>
+                          <span className="block font-display text-[15px] font-semibold leading-tight">{s.title}</span>
+                          <span className="mt-0.5 block text-[12.5px] leading-snug text-moss">{s.summary}</span>
                         </span>
                       </Link>
                     ))}
                   </div>
-                  <div className="bg-ivory p-4">
-                    <p className="px-3 pb-2 pt-1 text-xs font-medium text-moss">Specialist services</p>
-                    {spec.map((s) => (
-                      <Link key={s.slug} to={`/services/${s.slug}`} className="block rounded-xl px-3 py-2.5 text-[15px] font-medium transition hover:bg-white">
-                        {s.title}
+                  <div className="flex flex-col bg-forest p-5 text-ivory">
+                    {rd && (
+                      <Link to={`/services/${rd.slug}`} className="group block">
+                        <span className="block h-36 overflow-hidden rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url(${rd.image_url || '/img/bulb.webp'})` }} />
+                        <span className="mt-4 block text-xs font-medium text-citrus">Built into every project</span>
+                        <span className="mt-1 block font-display text-xl font-semibold">{rd.title}</span>
+                        <span className="mt-1.5 block text-[13px] leading-snug text-ivory/65">{rd.summary}</span>
                       </Link>
-                    ))}
-                    <Link to="/services" className="mt-3 flex items-center justify-between rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-ivory">
+                    )}
+                    <div className="flex-1" />
+                    <Link to="/services" className="mt-4 flex items-center justify-between rounded-xl bg-citrus px-4 py-3 text-sm font-semibold text-forest">
                       All services <Icon name="arrow" className="h-4 w-4" />
                     </Link>
                   </div>
@@ -101,17 +108,16 @@ export default function Header() {
             )}
           </div>
           {nav.map((l) => (
-            <NavLink key={l.to} to={l.to} className={linkCls}>{l.label}</NavLink>
+            <NavLink key={l.to} to={l.to} className={({ isActive }) => linkCls({ isActive: isActive && !l.to.includes('#') })}>{l.label}</NavLink>
           ))}
         </div>
 
-        <Link to="/quote" className="group hidden items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-forest-2 lg:inline-flex">
-          Get a quote
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-citrus transition-transform group-hover:scale-150" />
+        <Link to="/contact" className="hidden items-center gap-2.5 rounded-full bg-citrus px-5 py-2.5 text-sm font-semibold text-forest transition hover:bg-citrus-dark lg:inline-flex">
+          Let's Talk <span aria-hidden="true">→</span>
         </Link>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <Link to="/quote" className="rounded-full bg-forest px-4 py-2 text-sm font-semibold text-ivory">Get a quote</Link>
+          <Link to="/contact" className="rounded-full bg-citrus px-4 py-2 text-sm font-semibold text-forest">Let's Talk</Link>
           <button className="rounded-lg p-2" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}>
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h16M4 16h16" /></svg>
           </button>
@@ -139,7 +145,7 @@ export default function Header() {
               <li key={l.to}><Link tabIndex={menu ? 0 : -1} to={l.to} className="display block py-1 text-3xl">{l.label}</Link></li>
             ))}
           </ul>
-          <Link tabIndex={menu ? 0 : -1} to="/quote" className="mt-auto rounded-full bg-citrus py-3.5 text-center font-semibold text-forest">Get a quote</Link>
+          <Link tabIndex={menu ? 0 : -1} to="/contact" className="mt-auto rounded-full bg-citrus py-3.5 text-center font-semibold text-forest">Let's Talk</Link>
         </div>
       </div>
     </header>

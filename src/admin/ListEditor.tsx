@@ -17,7 +17,7 @@ export type Field =
   | { key: string; label: string; type: 'heading' };
 
 type Props = {
-  table: 'services' | 'projects' | 'team_members' | 'posts';
+  table: 'services' | 'projects' | 'team_members' | 'posts' | 'testimonials' | 'faqs';
   title: string;
   hint: string;
   fields: Field[];
@@ -249,7 +249,7 @@ function RowForm({ row, fields, table, onSaved, onDelete, onError }: {
             )}
             {f.type === 'select' && (
               <select id={`f-${row.id}-${f.key}`} className="field" value={String(draft[f.key] ?? '')} onChange={(e) => set(f.key, e.target.value)}>
-                {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                {f.options.map((o) => <option key={o} value={o}>{o || 'None'}</option>)}
               </select>
             )}
             {f.type === 'checkbox' && (

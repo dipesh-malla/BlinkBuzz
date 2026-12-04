@@ -6,7 +6,7 @@ import type { Service } from '../lib/types';
 /** Three core lines as large cards, the four specialist services as a lighter row. Every card links to its page. */
 export default function ServicesGrid({ services }: { services: Service[] }) {
   const core = services.filter((s) => s.grp === 'core');
-  const spec = services.filter((s) => s.grp === 'specialist');
+  const spec = services.filter((s) => s.grp !== 'core');
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-3">

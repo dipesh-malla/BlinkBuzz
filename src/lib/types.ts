@@ -44,7 +44,8 @@ export type Settings = {
 export type Service = {
   id: string;
   slug: string;
-  grp: 'core' | 'specialist';
+  grp: 'core' | 'specialist' | 'rd';
+  image_url?: string | null;
   title: string;
   summary: string;
   headline: string;
@@ -125,9 +126,48 @@ export type Message = {
   email: string;
   subject: string;
   body: string;
-  kind: 'contact' | 'careers';
+  kind: 'contact' | 'careers' | 'rnd';
   handled: boolean;
   created_at: string;
+  notified_at: string | null;
+  consent: boolean;
+  phone: string;
+  company: string;
+  role: string;
+  location: string;
+  service: string;
+  budget: string;
+  start_when: string;
+  source_page: string;
+  status: 'new' | 'replied' | 'archived';
+  note: string;
+};
+
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  email: string;
+  photo_url: string | null;
+  project_slug: string | null;
+  featured: boolean;
+  published: boolean;
+  is_example: boolean;
+  source: 'admin' | 'submitted';
+  sort_order: number;
+  created_at: string;
+};
+
+export type Faq = {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+  links: string[];
+  sort_order: number;
+  on_home: boolean;
+  published: boolean;
 };
 
 export type Quote = {

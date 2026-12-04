@@ -8,12 +8,13 @@ export function ServicesAdmin() {
       title="Services"
       hint="One page per service, in the order the requirements set out. Core lines show as large cards; specialist services in the row below."
       titleKey="title"
-      badge={(r) => (r.grp === 'core' ? 'Core line' : 'Specialist')}
+      badge={(r) => (r.grp === 'core' ? 'Service card' : r.grp === 'rd' ? 'R&D feature' : 'Specialist')}
       fields={[
         { key: 'heading-basics', label: 'Basics', type: 'heading' },
         { key: 'title', label: 'Name', type: 'text', required: true },
         { key: 'slug', label: 'Web address', type: 'text', help: 'The end of the URL: /services/your-text. Lowercase words and dashes.' },
-        { key: 'grp', label: 'Group', type: 'select', options: ['core', 'specialist'] },
+        { key: 'grp', label: 'Group', type: 'select', options: ['core', 'rd', 'specialist'], help: 'core = one of the service cards on the home page; rd = Research & Development feature.' },
+        { key: 'image_url', label: 'Card image', type: 'image' },
         { key: 'summary', label: 'One-line summary', type: 'textarea', rows: 2, help: 'Shown on cards and the menu.' },
         { key: 'icon', label: 'Icon', type: 'icon' },
         { key: 'items', label: 'Short tags on the card', type: 'list' },

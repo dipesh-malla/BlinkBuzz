@@ -1,6 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase, supabaseReady } from './supabase';
-import type { PageSeo, Post, Project, Service, Settings, TeamMember } from './types';
+import type { Faq, PageSeo, Post, Project, Service, Settings, TeamMember, Testimonial } from './types';
+import { fallbackSections, type HomeSection } from './home';
 
 /** Used until Supabase answers, or if it can't be reached, so pages are never blank. */
 export const fallbackSettings: Settings = {
@@ -49,13 +50,14 @@ const S = (slug: string, grp: Service['grp'], title: string, summary: string, ic
 
 /** Mirrors the services table, used only if Supabase can't be reached. */
 export const fallbackServices: Service[] = [
-  S('research-and-development', 'core', 'Research & Development', 'Evidence before investment: what to build, who it is for and whether it will work.', 'search', 0),
-  S('product-development', 'core', 'Product Development', 'Software, apps and digital products taken from idea to launch by one team.', 'code', 1),
-  S('product-design', 'core', 'Product Design', 'UI/UX and product design that makes software easy to understand and use.', 'pen', 2),
-  S('web-development', 'specialist', 'Web Development', 'Websites and web apps that load fast, rank well and are easy to run.', 'code', 3),
-  S('software-and-mobile-apps', 'specialist', 'Software & Mobile Apps', 'Apps and business software built around how your team actually works.', 'phone', 4),
-  S('graphic-and-brand-design', 'specialist', 'Graphic & Brand Identity', 'A brand people recognise, used the same way everywhere it appears.', 'spark', 5),
-  S('ui-ux-design', 'specialist', 'UI/UX Design', 'Interfaces that make the next step obvious.', 'users', 6),
+  { ...S('research-and-development', 'rd', 'Research & Development', 'Feasibility studies, prototypes and technical research before you invest in a full build.', 'search', 0), image_url: '/img/bulb.webp' },
+  { ...S('web-development', 'core', 'Web Development', 'Modern, fast and scalable web solutions.', 'code', 1), image_url: '/img/svc-web.webp' },
+  { ...S('software-and-mobile-apps', 'core', 'Software & Mobile App Development', 'Custom apps for real-world impact.', 'phone', 2), image_url: '/img/svc-app.webp' },
+  { ...S('graphic-and-brand-design', 'core', 'Graphic & Brand Identity Design', 'Build a strong brand presence.', 'spark', 3), image_url: '/img/svc-brand.webp' },
+  { ...S('ui-ux-and-product-design', 'core', 'UI/UX & Product Design', 'Design experiences people love.', 'pen', 4), image_url: '/img/svc-uiux.webp' },
+  { ...S('testing-and-quality-assurance', 'core', 'Software Testing & Quality Assurance', 'Deliver reliable and bug-free products.', 'shield', 5), image_url: '/img/svc-qa.webp' },
+  { ...S('seo-and-website-optimization', 'core', 'SEO & Website Optimization', 'Get found. Grow faster.', 'chart', 6), image_url: '/img/svc-seo.webp' },
+  { ...S('website-maintenance-and-support', 'core', 'Website Maintenance & Technical Support', 'Keep your digital presence at its best.', 'gear', 7), image_url: '/img/svc-maint.webp' },
 ];
 
 export type SiteContent = {
@@ -65,6 +67,9 @@ export type SiteContent = {
   team: TeamMember[];
   posts: Post[];
   seo: Record<string, PageSeo>;
+  sections: HomeSection[];
+  testimonials: Testimonial[];
+  faqs: Faq[];
   loading: boolean;
   reload: () => void;
 };
@@ -76,6 +81,9 @@ const initial: SiteContent = {
   team: [],
   posts: [],
   seo: {},
+  sections: fallbackSections,
+  testimonials: [],
+  faqs: [],
   loading: supabaseReady,
   reload: () => {},
 };
@@ -94,13 +102,16 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     if (!supabaseReady) return;
-    const [s, sv, p, t, po, seo] = await Promise.all([
+    const [s, sv, p, t, po, seo, hs, tm, fq] = await Promise.all([
       supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
       supabase.from('services').select('*').eq('published', true).not('slug', 'is', null).order('sort_order'),
       supabase.from('projects').select('*').eq('published', true).not('slug', 'is', null).order('sort_order'),
       supabase.from('team_members').select('*').eq('published', true).order('sort_order'),
       supabase.from('posts').select('id, slug, title, excerpt, cover_url, category, author, published, published_at, seo_description').eq('published', true).order('published_at', { ascending: false }).limit(60),
       supabase.from('page_seo').select('*'),
+      supabase.from('home_sections').select('key, kind, position, visible, removed_at, content').is('removed_at', null).order('position'),
+      supabase.from('testimonials').select('*').eq('published', true).order('featured', { ascending: false }).order('sort_order'),
+      supabase.from('faqs').select('*').eq('published', true).order('sort_order'),
     ]);
     setState({
       settings: s.data ? { ...fallbackSettings, ...(s.data as Settings) } : fallbackSettings,
@@ -109,6 +120,9 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       team: (t.data as TeamMember[] | null) ?? [],
       posts: ((po.data as Post[] | null) ?? []).map((x) => ({ ...x, body: '' })),
       seo: Object.fromEntries(((seo.data as PageSeo[] | null) ?? []).map((r) => [r.path, r])),
+      sections: hs.data?.length ? (hs.data as HomeSection[]) : fallbackSections,
+      testimonials: (tm.data as Testimonial[] | null) ?? [],
+      faqs: ((fq.data as Faq[] | null) ?? []).map((f) => ({ ...f, links: f.links ?? [] })),
       loading: false,
     });
   }, []);
