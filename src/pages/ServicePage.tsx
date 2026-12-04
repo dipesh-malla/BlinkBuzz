@@ -1,22 +1,25 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Icon from '../components/Icon';
-import { ClosingCta, Container, Faqs, PageHero, QuoteButton } from '../components/ui';
+import '../styles/home.css';
 import { serviceBySlug, useSiteContent } from '../lib/content';
+import { withDefaults, fallbackSections } from '../lib/home';
 import { SITE_URL, useSeo } from '../lib/seo';
 import { track } from '../lib/analytics';
+import { Gradients, Orbit } from '../components/sections/shared';
+import PageTop, { BlockHead } from '../components/sections/PageTop';
+import Contact from '../components/sections/Contact';
 import NotFound from './NotFound';
 
-/**
- * One template for every service page, in the order set by the requirements (section 6.1):
- * outcome headline → who it's for → what's offered → how it runs → what you receive →
- * (engagement models, technology) → trust → questions → related services → closing prompt.
- */
+/** One template for every service: who it's for → what's included → how it runs → what you get → work → questions → related → contact. */
 export default function ServicePage() {
   const { slug = '' } = useParams();
-  const { services, settings, loading } = useSiteContent();
+  const { services, settings, projects, sections, loading } = useSiteContent();
   const s = serviceBySlug(services, slug);
-  const related = (s?.related_slugs ?? []).map((r) => serviceBySlug(services, r)).filter(Boolean);
+  const [open, setOpen] = useState(0);
+  const related = (s?.related_slugs ?? []).map((r) => serviceBySlug(services, r)).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 3);
+  const work = projects.filter((p) => p.service_slugs.includes(slug)).slice(0, 2);
+  const contact = withDefaults<any>(sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!);
+  const n = services.filter((x) => x.grp !== 'rd').findIndex((x) => x.slug === slug);
 
   useSeo({
     path: `/services/${slug}`,
@@ -33,180 +36,143 @@ export default function ServicePage() {
       url: `${SITE_URL}/services/${s.slug}`,
     },
   });
-
   useEffect(() => {
     if (s) track('service_view', { service: s.slug });
+    setOpen(0);
   }, [s]);
 
   if (!s) return loading ? <div className="min-h-screen" /> : <NotFound />;
+  const rd = s.grp === 'rd';
 
   return (
-    <>
-      {/* 1. Outcome headline with the enquiry button */}
-      <PageHero
+    <div className="hp">
+      <Gradients />
+      <PageTop
         crumbs={[{ to: '/', label: 'Home' }, { to: '/services', label: 'Services' }, { label: s.title }]}
-        title={s.headline || s.title}
-        intro={s.summary}
+        chip={rd ? 'Built into every project' : `Service ${String(n + 1).padStart(2, '0')}`}
+        title={s.title}
+        lead={s.headline || s.summary}
+        art={
+          <div className="art" aria-hidden="true">
+            <Orbit style={{ right: -40, top: -20 }} size={420} dot={[60, 70]} small={false} />
+            <div className={`frame${rd ? ' photo' : ''}`}>{s.image_url && <img src={s.image_url} alt="" />}</div>
+            {settings.show_timelines && s.timeline && <div className="tagc" style={{ left: 0, bottom: 40, maxWidth: 260 }}><b>Typical timeline</b>{s.timeline}</div>}
+          </div>
+        }
       >
-        <div className="flex flex-wrap items-center gap-4">
-          <QuoteButton service={s.slug}>Get a quote for {s.title.toLowerCase().startsWith('ui') ? s.title : s.title.toLowerCase()}</QuoteButton>
-          {settings.show_timelines && s.timeline && (
-            <span className="inline-flex items-center gap-2 text-sm text-moss"><Icon name="clock" className="h-4 w-4" />{s.timeline}</span>
-          )}
+        <div className="acts">
+          <a href="#contact" className="btn orange">Start a project <span className="ar">→</span></a>
+          <a href="#included" className="tl">What's included</a>
         </div>
-      </PageHero>
+      </PageTop>
 
-      {/* 2. Who it is for */}
       {s.for_whom.length > 0 && (
-        <section className="pb-20">
-          <Container>
-            <div className="grid gap-8 border-t border-forest/10 pt-12 lg:grid-cols-12">
-              <h2 className="font-display text-2xl font-semibold tracking-tight lg:col-span-3">Who it's for</h2>
-              <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-9">
-                {s.for_whom.map((w) => (
-                  <li key={w} className="flex gap-3 text-lg leading-snug">
-                    <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-citrus" aria-hidden="true" />
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Container>
+        <section className="blk" style={{ paddingTop: 30 }}>
+          <div className="wrap">
+            <BlockHead chip="Who it's for" title="Is this right for you?" text={s.summary} />
+            <ul className="who4">{s.for_whom.map((w) => <li key={w}><i aria-hidden="true">✓</i>{w}</li>)}</ul>
+          </div>
         </section>
       )}
 
-      {/* 3. What is offered */}
       {s.offerings.length > 0 && (
-        <section className="bg-sage py-20 sm:py-28">
-          <Container>
-            <h2 className="display max-w-[16ch] text-[clamp(2rem,4.4vw,3.6rem)] font-bold">What we offer</h2>
-            <div className={`mt-12 grid gap-4 sm:grid-cols-2 ${s.offerings.length === 4 ? 'lg:grid-cols-2' : 'lg:grid-cols-4'}`}>
-              {s.offerings.map((o) => (
-                <article key={o.title} className={`flex flex-col rounded-[22px] bg-white ${s.offerings.length === 4 ? 'p-8 sm:p-10' : 'p-6'}`}>
-                  <h3 className={`font-display font-semibold tracking-tight ${s.offerings.length === 4 ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>{o.title}</h3>
-                  <p className="mt-3 leading-relaxed text-forest/70">{o.text}</p>
-                </article>
-              ))}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {/* 4. How the work runs */}
-      {s.process.length > 0 && (
-        <section className="bg-forest py-20 text-ivory sm:py-28">
-          <Container>
-            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-              <h2 className="display text-[clamp(2rem,4.4vw,3.6rem)] font-bold lg:col-span-7">How the work runs</h2>
-              <p className="text-ivory/65 lg:col-span-4 lg:col-start-9">
-                {s.process_loop ? 'Testing feeds back into the design, so it is a loop rather than a straight line.' : 'Each step ends with something you can see and approve.'}
-                {settings.show_timelines && s.timeline ? ` ${s.timeline}` : ''}
-              </p>
-            </div>
-            <ol className={`relative mt-14 grid gap-px overflow-hidden rounded-[24px] bg-ivory/10 sm:grid-cols-2 ${s.process.length >= 6 ? 'lg:grid-cols-3' : 'lg:grid-cols-5'}`}>
-              {s.process.map((p, i) => (
-                <li key={p.name} className="bg-forest p-7">
-                  <span className="font-display text-sm text-citrus">Step {i + 1}{s.process_loop && i === s.process.length - 2 ? ' · loops back' : ''}</span>
-                  <h3 className="display mt-3 text-2xl font-bold">{p.name}</h3>
-                  <p className="mt-2 leading-relaxed text-ivory/70">{p.text}</p>
-                </li>
-              ))}
-            </ol>
-          </Container>
-        </section>
-      )}
-
-      {/* 5. What the client receives (+ engagement models, technology) */}
-      {(s.deliverables.length > 0 || s.engagement.length > 0) && (
-        <section className="py-20 sm:py-28">
-          <Container className="grid gap-16 lg:grid-cols-12">
-            {s.deliverables.length > 0 && (
-              <div className="lg:col-span-5">
-                <h2 className="display text-[clamp(2rem,4vw,3.2rem)] font-bold">What you receive</h2>
-                <ul className="mt-8 divide-y divide-forest/10 border-y border-forest/10">
-                  {s.deliverables.map((d) => (
-                    <li key={d} className="flex items-start gap-3 py-4 text-lg">
-                      <Icon name="check" className="mt-1 h-5 w-5 shrink-0 text-citrus-dark" />
-                      {d}
-                    </li>
-                  ))}
-                </ul>
+        <section className="blk" id="included">
+          <div className="wrap">
+            <div className="incl">
+              <Orbit style={{ right: -160, top: -160 }} size={440} light small={false} dot={[400, 400]} />
+              <BlockHead dark chip="What's included" title={<>What we can<br />do for you.</>} text={s.related || undefined} />
+              <div className="grid6">
+                {s.offerings.map((o, i) => <div key={o.title}><b>{String(i + 1).padStart(2, '0')}</b><strong>{o.title}</strong><span>{o.text}</span></div>)}
               </div>
-            )}
-            <div className="space-y-12 lg:col-span-6 lg:col-start-7">
-              {s.engagement.length > 0 && (
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-tight">Ways to work with us</h2>
-                  <div className="mt-6 space-y-3">
-                    {s.engagement.map((e) => (
-                      <div key={e.name} className="rounded-2xl bg-white p-6">
-                        <h3 className="font-display text-lg font-semibold">{e.name}</h3>
-                        <p className="mt-1 text-forest/75">{e.text}</p>
-                        <p className="mt-2 text-sm text-moss">{e.when}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {s.technology.length > 0 && (
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-tight">Technology we use</h2>
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {s.technology.map((t) => <li key={t} className="rounded-full bg-sage px-4 py-2 text-sm font-medium">{t}</li>)}
-                  </ul>
-                </div>
-              )}
-              {s.trust.length > 0 && (
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-tight">How we look after you</h2>
-                  <ul className="mt-5 space-y-3">
-                    {s.trust.map((t) => (
-                      <li key={t} className="flex items-start gap-3"><Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-forest" />{t}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
-          </Container>
+          </div>
         </section>
       )}
 
-      {/* 7. Questions buyers ask */}
-      {s.faqs.length > 0 && (
-        <section className="py-20 sm:py-28">
-          <Container className="grid gap-10 lg:grid-cols-12">
-            <h2 className="display text-[clamp(2rem,4vw,3.2rem)] font-bold lg:col-span-4">Questions buyers ask</h2>
-            <div className="lg:col-span-8"><Faqs items={s.faqs} /></div>
-          </Container>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }) }} />
+      {s.process.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="How it works" title="How the work runs." text="You see progress at every step, and nothing moves on until you're happy with the step before." />
+            <ol className="steprow">
+              {s.process.map((p, i) => <li key={p.name}><span className="dot">{String(i + 1).padStart(2, '0')}</span><h4>{p.name}</h4><p>{p.text}</p></li>)}
+            </ol>
+          </div>
         </section>
       )}
 
-      {/* 8. Related services */}
-      {related.length > 0 && (
-        <section className="bg-sage py-20 sm:py-24">
-          <Container className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <h2 className="display text-[clamp(1.8rem,3.6vw,2.8rem)] font-bold">How it connects</h2>
-              {s.related && <p className="mt-5 text-lg leading-relaxed text-forest/75">{s.related}</p>}
+      {(s.deliverables.length > 0 || s.technology.length > 0 || s.trust.length > 0) && (
+        <section className="blk">
+          <div className="wrap">
+            <div className="gets">
+              <div className="card2">
+                <h3>What you receive</h3>
+                <ul>{s.deliverables.map((d) => <li key={d}><i aria-hidden="true">✓</i>{d}</li>)}</ul>
+              </div>
+              <div className="side">
+                {settings.show_timelines && s.timeline && <div><div className="lab">Typical timeline</div><div className="big">{s.timeline}</div></div>}
+                {s.technology.length > 0 && <div><div className="lab">Tools we use</div><div className="chips">{s.technology.map((t) => <span key={t}>{t}</span>)}</div></div>}
+                {s.trust.length > 0 && <div><div className="lab">Our promise</div><ul>{s.trust.map((t) => <li key={t}><i aria-hidden="true">✓</i>{t}</li>)}</ul></div>}
+              </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
-              {related.map((r) => (
-                <Link key={r!.slug} to={`/services/${r!.slug}`} className="group flex items-start gap-4 rounded-2xl bg-white p-6 transition hover:-translate-y-0.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest text-ivory"><Icon name={r!.icon} className="h-5 w-5" /></span>
-                  <span>
-                    <span className="block font-display text-lg font-semibold group-hover:underline">{r!.title}</span>
-                    <span className="mt-1 block text-sm text-moss">{r!.summary}</span>
-                  </span>
+          </div>
+        </section>
+      )}
+
+      {work.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="Related work" title="Where we've done this." />
+            <div className="pgrid">
+              {work.map((p) => (
+                <Link key={p.slug} to={`/portfolio/${p.slug}`} className="pcard2">
+                  <div className="im" style={{ backgroundImage: p.image_url ? `url(${p.image_url})` : undefined }}>{p.is_sample && <span className="lab">Sample project</span>}</div>
+                  <div className="bd"><span className="tg">{p.tagline}</span><h3>{p.name}</h3><p>{p.summary}</p><span className="more">Read the case study →</span></div>
                 </Link>
               ))}
             </div>
-          </Container>
+          </div>
         </section>
       )}
 
-      {/* 9. Closing prompt */}
-      <ClosingCta title={`Ready to talk about ${s.title.toLowerCase().startsWith('ui') ? s.title : s.title.toLowerCase()}?`} service={s.slug} />
-    </>
+      {s.faqs.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="Questions" title="What people ask us." />
+            <div className="faqlist">
+              {s.faqs.map((f, i) => {
+                const isOpen = open === i;
+                return (
+                  <div key={f.q} className={`fi${isOpen ? ' open' : ''}`}>
+                    <button type="button" className="fq" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? -1 : i)}>
+                      <span><h4>{f.q}</h4></span><span className="pm" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+                    </button>
+                    {isOpen && <div className="ans"><p>{f.a}</p></div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="Goes well with" title="Related services." />
+            <div className="rel3">
+              {related.map((r) => (
+                <Link key={r.slug} to={`/services/${r.slug}`}>
+                  <span className="im">{r.image_url && <img src={r.image_url} alt="" loading="lazy" />}</span>
+                  <span><b>{r.title}</b><span>{r.summary}</span></span>
+                  <i aria-hidden="true">→</i>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <Contact c={{ ...contact, title: rd ? 'Tell us what you want to find out.' : contact.title }} services={services} settings={settings} preset={s.slug} />
+    </div>
   );
 }

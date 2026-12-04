@@ -41,7 +41,7 @@ export default function Ambition({ c, services }: { c: C; services: Service[] })
             <p>{a.text}</p>
             <div className="lab">Where we'd usually start</div>
             <div className="chips">{a.services.map((s) => <Link key={s} to={`/services/${s}`}>{titleOf(s)}</Link>)}</div>
-            <Btn to={`/quote?service=${a.services[0] ?? ''}`} style={{ marginTop: 30 }}>{c.cta_label}</Btn>
+            <Btn to={`/contact?service=${a.services[0] ?? ''}#form`} style={{ marginTop: 30 }}>{c.cta_label}</Btn>
           </div>
           <div className="r">
             <div className="lab" style={{ marginTop: 0, marginBottom: 12 }}>Your first month with us</div>

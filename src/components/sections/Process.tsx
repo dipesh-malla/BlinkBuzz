@@ -30,7 +30,7 @@ export default function Process({ c }: { c: C }) {
           <div className="eyebrow">{c.label}</div>
           <h2><Lines text={c.title} /></h2>
           <p>{c.text}</p>
-          <Btn to="/about#process">{c.cta_label}</Btn>
+          {c.cta_label && <Btn to="/services">{c.cta_label}</Btn>}
         </div>
         <ol className="steps">
           {c.steps.slice(0, 6).map((s, i) => (

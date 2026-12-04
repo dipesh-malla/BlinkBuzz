@@ -2,7 +2,7 @@ import { Btn, Chip, Dots } from './shared';
 
 type C = { label: string; hook_1: string; hook_2: string; hook_3: string; body_1: string; body_2: string; image: string; quote: string; quote_by: string; chapters: { when: string; title: string; text: string }[]; cta_label: string };
 
-export default function Story({ c }: { c: C }) {
+export default function Story({ c, hideCta = false }: { c: C; hideCta?: boolean }) {
   return (
     <section className="story" id="story">
       <Dots style={{ right: 40, top: 90, width: 320, height: 240 }} />
@@ -29,7 +29,7 @@ export default function Story({ c }: { c: C }) {
             </li>
           ))}
         </ol>
-        <div className="cta"><Btn to="/about" tone="dark">{c.cta_label}</Btn></div>
+        {!hideCta && c.cta_label && <div className="cta"><Btn to="/about" tone="dark">{c.cta_label}</Btn></div>}
       </div>
     </section>
   );

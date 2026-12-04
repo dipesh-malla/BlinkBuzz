@@ -17,7 +17,7 @@ const short = (t: string) =>
     .replace('Software Testing & Quality Assurance', 'Testing & QA').replace('SEO & Website Optimization', 'SEO').replace('Website Maintenance & Technical Support', 'Maintenance');
 
 /** The contact section used on the home page and the Contact page. Saved to the inbox first, then emailed. */
-export default function Contact({ c, services, settings }: { c: C; services: Service[]; settings: Settings }) {
+export default function Contact({ c, services, settings, preset }: { c: C; services: Service[]; settings: Settings; preset?: string }) {
   const { search, pathname } = useLocation();
   const order = [...services.filter((s) => s.grp !== 'rd'), ...services.filter((s) => s.grp === 'rd')];
   const [picked, setPicked] = useState<string[]>([]);
@@ -26,9 +26,9 @@ export default function Contact({ c, services, settings }: { c: C; services: Ser
   const guard = useSpamGuard();
 
   useEffect(() => {
-    const s = new URLSearchParams(search).get('service');
+    const s = new URLSearchParams(search).get('service') ?? preset;
     if (s && services.some((x) => x.slug === s)) setPicked([s]);
-  }, [search, services]);
+  }, [search, services, preset]);
 
   const toggle = (slug: string) => setPicked((p) => (p.includes(slug) ? p.filter((x) => x !== slug) : [...p, slug]));
 

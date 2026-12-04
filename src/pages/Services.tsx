@@ -1,39 +1,63 @@
-import ServicesGrid from '../components/ServicesGrid';
-import OneTeam from '../components/home/OneTeam';
-import { ClosingCta, Container, PageHero } from '../components/ui';
+import { Link } from 'react-router-dom';
+import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
+import { withDefaults, fallbackSections, type SectionKind } from '../lib/home';
 import { useSeo } from '../lib/seo';
+import { Gradients } from '../components/sections/shared';
+import PageTop, { BlockHead } from '../components/sections/PageTop';
+import Rnd from '../components/sections/Rnd';
+import Process from '../components/sections/Process';
+import Contact from '../components/sections/Contact';
 
 export default function Services() {
-  const { services } = useSiteContent();
-  useSeo({ path: '/services', title: 'Services', description: 'Research and development, product development and product design, plus web, app, brand and UI/UX services from BlinkBuzz, Kathmandu.' });
+  const { services, sections, settings } = useSiteContent();
+  useSeo({ path: '/services', title: 'Services', description: 'Web development, software and mobile apps, brand identity, UI/UX design, testing, SEO and maintenance, with research and development built in. BlinkBuzz, Kathmandu.' });
+  const sec = (k: SectionKind) => withDefaults<any>(sections.find((x) => x.kind === k) ?? fallbackSections.find((x) => x.kind === k)!);
+  const list = services.filter((s) => s.grp !== 'rd');
   return (
-    <>
-      <PageHero crumbs={[{ to: '/', label: 'Home' }, { label: 'Services' }]} title="One connected offer." intro="Research tells you what to build. Product development builds it. Product design shapes how people use it. Start with the one you need, or let one team take you through all three." />
-      <section className="pb-24">
-        <Container><ServicesGrid services={services} /></Container>
-      </section>
-      <section className="bg-white py-24 sm:py-28">
-        <Container className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="display text-[clamp(2rem,4.4vw,3.6rem)] font-bold">Why the three lines belong together.</h2>
-            <ol className="mt-8 space-y-6">
-              {[
-                ['Research', 'A feasibility study or market research tells you what is worth building and for whom.'],
-                ['Development', 'Those findings become the requirements, so the build starts from evidence.'],
-                ['Design', 'User insight from the research shapes the screens, and testing feeds back into both.'],
-              ].map(([t, d], i) => (
-                <li key={t} className="flex gap-5">
-                  <span className="font-display text-sm font-semibold text-citrus-dark">{i + 1}</span>
-                  <span><span className="block font-display text-xl font-semibold">{t}</span><span className="mt-1 block text-forest/70">{d}</span></span>
-                </li>
-              ))}
-            </ol>
+    <div className="hp">
+      <Gradients />
+      <PageTop
+        crumbs={[{ to: '/', label: 'Home' }, { label: 'Services' }]}
+        chip="Our services"
+        title={<>Everything you need to <em>move forward.</em></>}
+        lead="Seven services from one team, with research and development built into every project. Pick one, or let us put the right ones together for you."
+        art={
+          <div className="collage" aria-hidden="true">
+            {list.slice(0, 4).map((s) => <Link key={s.slug} to={`/services/${s.slug}`} tabIndex={-1}>{s.image_url && <img src={s.image_url} alt="" />}<span>{s.title.split(' &')[0].split(' (')[0]}</span></Link>)}
           </div>
-          <div className="lg:col-span-6 lg:col-start-7"><OneTeam /></div>
-        </Container>
+        }
+      >
+        <div className="acts">
+          <a href="#all" className="btn dark">See all services <span className="ar">→</span></a>
+          <Link to="/contact#form" className="tl">Not sure? Ask us</Link>
+        </div>
+      </PageTop>
+
+      <section className="blk" id="all" style={{ paddingTop: 40 }}>
+        <div className="wrap">
+          <BlockHead chip="What we do" title={<>Seven services,<br />one team.</>} text="Each service has its own page with what's included, how the work runs, what you receive and typical timelines." />
+          <div className="slist">
+            {list.map((s, i) => (
+              <Link key={s.slug} to={`/services/${s.slug}`} className="srow">
+                <div className="im">{s.image_url && <img src={s.image_url} alt="" loading="lazy" />}</div>
+                <div>
+                  <div className="n">{String(i + 1).padStart(2, '0')}</div>
+                  <h3>{s.title}</h3>
+                  <p>{s.headline || s.summary}</p>
+                  <div className="tags">{s.offerings.slice(0, 3).map((o) => <span key={o.title}>{o.title}</span>)}</div>
+                  <span className="more">View service <i aria-hidden="true">→</i></span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
-      <ClosingCta />
-    </>
+
+      <Rnd c={sec('rnd')} />
+      <div style={{ height: 40 }} />
+      <Process c={sec('process')} />
+      <Contact c={sec('contact')} services={services} settings={settings} />
+    </div>
   );
 }

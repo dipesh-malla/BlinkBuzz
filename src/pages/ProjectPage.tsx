@@ -1,107 +1,125 @@
 import { Link, useParams } from 'react-router-dom';
-import { ClosingCta, Container, Crumbs } from '../components/ui';
+import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
+import { withDefaults, fallbackSections } from '../lib/home';
 import { useSeo } from '../lib/seo';
+import { Gradients, Orbit } from '../components/sections/shared';
+import PageTop, { BlockHead } from '../components/sections/PageTop';
+import Contact from '../components/sections/Contact';
 import NotFound from './NotFound';
 
 const host = (u: string) => { try { return new URL(u).host; } catch { return u; } };
 
-/** Case study template (FR-5): problem, approach, result, with images and results summary. */
+/** Case study: problem, approach, result, with images. */
 export default function ProjectPage() {
   const { slug = '' } = useParams();
-  const { projects, services, loading } = useSiteContent();
+  const { projects, services, sections, settings, loading } = useSiteContent();
   const p = projects.find((x) => x.slug === slug);
   useSeo({ path: `/portfolio/${slug}`, title: p?.name, description: p?.seo_description || p?.summary, image: p?.image_url });
   if (!p) return loading ? <div className="min-h-screen" /> : <NotFound />;
-  const used = p.service_slugs.map((s) => services.find((x) => x.slug === s)).filter(Boolean);
+  const used = p.service_slugs.map((s) => services.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
   const more = projects.filter((x) => x.id !== p.id).slice(0, 2);
-  const word = p.name.split('·')[0].trim();
+  const contact = withDefaults<any>(sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!);
+  const story = [
+    { k: 'The problem', v: p.problem },
+    { k: 'Our approach', v: p.approach },
+    { k: p.is_sample ? 'How we would measure it' : 'The result', v: p.result },
+  ].filter((x) => x.v);
+  const hero = p.image_url || p.gallery[0];
+  const gallery = p.gallery.filter((g) => g !== hero);
 
   return (
-    <>
-      <section className="pb-12 pt-32 sm:pt-40">
-        <Container>
-          <Crumbs items={[{ to: '/', label: 'Home' }, { to: '/portfolio', label: 'Work' }, { label: p.name }]} />
-          {p.is_sample && <p className="mt-6 inline-block rounded-full bg-citrus/20 px-3 py-1 text-sm font-semibold text-citrus-dark">Sample project: shows how we work, not a named client</p>}
-          <h1 className="display mt-6 max-w-[16ch] text-[clamp(2.6rem,6.4vw,5.4rem)] font-bold">{p.name}</h1>
-          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-forest/70">{p.tagline || p.summary}</p>
-          <dl className="mt-10 grid gap-6 border-t border-forest/10 pt-8 sm:grid-cols-4">
-            {p.client && (<div><dt className="text-sm text-moss">Client</dt><dd className="mt-1 font-medium">{p.client}</dd></div>)}
-            {p.year && (<div><dt className="text-sm text-moss">Year</dt><dd className="mt-1 font-medium">{p.year}</dd></div>)}
-            {used.length > 0 && (
-              <div className="sm:col-span-2">
-                <dt className="text-sm text-moss">Services</dt>
-                <dd className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-medium">{used.map((s) => <Link key={s!.slug} to={`/services/${s!.slug}`} className="underline decoration-forest/20 underline-offset-4 hover:decoration-citrus">{s!.title}</Link>)}</dd>
-              </div>
-            )}
-          </dl>
-        </Container>
-      </section>
-
-      <Container>
-        <div className="relative aspect-[16/9] overflow-hidden rounded-[32px] bg-forest">
-          {p.image_url ? <img src={p.image_url} alt={`${p.name} cover`} className="h-full w-full object-cover" /> : (
-            <div className="absolute inset-0 flex items-end p-10">
-              <span className="absolute -right-12 -top-16 h-80 w-80 rounded-full bg-citrus" aria-hidden="true" />
-              <span className="display relative text-[clamp(4rem,12vw,10rem)] font-bold leading-none text-ivory">{word}</span>
+    <div className="hp">
+      <Gradients />
+      <PageTop
+        crumbs={[{ to: '/', label: 'Home' }, { to: '/portfolio', label: 'Work' }, { label: p.name }]}
+        chip={p.tagline}
+        badge={p.is_sample ? 'Sample project: shows how we work, not a real client' : undefined}
+        title={p.name}
+        lead={p.summary}
+        art={
+          hero ? (
+            <div className="art" aria-hidden="true">
+              <Orbit style={{ right: -40, top: -20 }} size={420} dot={[60, 70]} small={false} />
+              <div className="frame photo"><img src={hero} alt="" /></div>
             </div>
-          )}
+          ) : undefined
+        }
+      >
+        <div className="meta">
+          {p.client && <div>Client<b>{p.client}</b></div>}
+          {p.year && <div>Year<b>{p.year}</b></div>}
+          {used.length > 0 && <div>Services<b>{used.map((u) => u.title.split(' &')[0]).join(', ')}</b></div>}
+          {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Website<b>{host(p.url)} ↗</b></a>}
         </div>
-      </Container>
+      </PageTop>
+
+      {story.length > 0 && (
+        <section className="blk" style={{ paddingTop: 30 }}>
+          <div className="wrap">
+            <div className="cs">
+              {story.map((x, i) => (
+                <div key={x.k} className={`row${i === story.length - 1 ? ' dark' : ''}`}>
+                  <div className="k"><b>{i + 1}</b><h3>{x.k}</h3></div>
+                  <p>{x.v}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {p.metrics.length > 0 && (
-        <Container className="mt-12">
-          <dl className="grid gap-6 sm:grid-cols-3">
-            {p.metrics.map((m) => (
-              <div key={m.label} className="rounded-3xl bg-white p-8">
-                <dd className="display text-5xl font-bold">{m.value}</dd>
-                <dt className="mt-2 text-moss">{m.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      )}
-
-      <section className="py-20 sm:py-28">
-        <Container className="space-y-16">
-          {([['The problem', p.problem], ['Our approach', p.approach], ['The result', p.result]] as const).filter(([, t]) => t).map(([h, t]) => (
-            <div key={h} className="grid gap-6 lg:grid-cols-12">
-              <h2 className="display text-3xl font-bold lg:col-span-4">{h}</h2>
-              <p className="whitespace-pre-line text-lg leading-relaxed text-forest/80 lg:col-span-7 lg:col-start-6">{t}</p>
-            </div>
-          ))}
-          {p.url && (
-            <div className="lg:pl-[41.666%]">
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 font-semibold text-ivory">Visit {host(p.url)}</a>
-            </div>
-          )}
-        </Container>
-      </section>
-
-      {p.gallery.length > 0 && (
-        <Container className="pb-24">
-          <div className="grid gap-4 md:grid-cols-2">
-            {p.gallery.map((g, i) => <img key={g} src={g} alt={`${p.name} screen ${i + 1}`} loading="lazy" className={`w-full rounded-[24px] object-cover ${i === 0 ? 'md:col-span-2' : ''}`} />)}
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="Results" title="What changed." />
+            <div className="metrics">{p.metrics.map((m) => <div key={m.label}><b>{m.value}</b><span>{m.label}</span></div>)}</div>
           </div>
-        </Container>
+        </section>
       )}
 
-      {more.length > 0 && (
-        <section className="bg-white py-20">
-          <Container>
-            <h2 className="display text-3xl font-bold">More work</h2>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {more.map((m) => (
-                <Link key={m.id} to={`/portfolio/${m.slug}`} className="rounded-2xl bg-ivory p-6 hover:bg-sage">
-                  <p className="font-display text-xl font-semibold">{m.name}</p>
-                  <p className="mt-1 text-moss">{m.tagline}</p>
+      {gallery.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <div className="gal">{gallery.map((g) => <img key={g} src={g} alt={p.name} loading="lazy" />)}</div>
+          </div>
+        </section>
+      )}
+
+      {used.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="Services used" title="What we did." />
+            <div className="rel3">
+              {used.slice(0, 3).map((r) => (
+                <Link key={r.slug} to={`/services/${r.slug}`}>
+                  <span className="im">{r.image_url && <img src={r.image_url} alt="" loading="lazy" />}</span>
+                  <span><b>{r.title}</b><span>{r.summary}</span></span>
+                  <i aria-hidden="true">→</i>
                 </Link>
               ))}
             </div>
-          </Container>
+          </div>
         </section>
       )}
-      <ClosingCta />
-    </>
+
+      {more.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="More work" title="Keep exploring." />
+            <div className="pgrid">
+              {more.map((x) => (
+                <Link key={x.slug} to={`/portfolio/${x.slug}`} className="pcard2">
+                  <div className="im" style={{ backgroundImage: x.image_url ? `url(${x.image_url})` : undefined, height: 240 }}>{x.is_sample && <span className="lab">Sample project</span>}</div>
+                  <div className="bd"><span className="tg">{x.tagline}</span><h3>{x.name}</h3><span className="more">Read the case study →</span></div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <Contact c={{ ...contact, title: 'Want something like this?' }} services={services} settings={settings} preset={p.service_slugs[0]} />
+    </div>
   );
 }

@@ -1,112 +1,93 @@
 import { Link } from 'react-router-dom';
-import { ClosingCta, Container, Markdown, PageHero } from '../components/ui';
+import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
-import { whyPoints } from '../content/home';
+import { withDefaults, fallbackSections, type SectionKind } from '../lib/home';
 import { useSeo } from '../lib/seo';
-import type { TeamMember } from '../lib/types';
-
-function Person({ m, large = false }: { m: TeamMember; large?: boolean }) {
-  return (
-    <article>
-      <div className={`overflow-hidden rounded-[24px] bg-sage ${large ? 'aspect-[4/5]' : 'aspect-square'}`}>
-        {m.photo_url ? (
-          <img src={m.photo_url} alt={`${m.name}, ${m.role}`} loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center font-display text-5xl font-bold text-forest/25">{m.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
-        )}
-      </div>
-      <h3 className={`mt-4 font-display font-semibold tracking-tight ${large ? 'text-2xl' : 'text-lg'}`}>{m.name}</h3>
-      <p className="text-moss">{m.role}</p>
-      {m.bio && <p className="mt-2 leading-relaxed text-forest/75">{m.bio}</p>}
-      {m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-citrus-dark hover:underline">LinkedIn</a>}
-    </article>
-  );
-}
+import { Btn, Gradients, Orbit } from '../components/sections/shared';
+import PageTop, { BlockHead } from '../components/sections/PageTop';
+import Story from '../components/sections/Story';
+import Process from '../components/sections/Process';
+import Contact from '../components/sections/Contact';
 
 export default function About() {
-  const { settings: s, team } = useSiteContent();
-  const founders = team.filter((m) => m.is_founder);
-  const others = team.filter((m) => !m.is_founder);
-  const values = s.values_list?.length ? s.values_list : whyPoints;
-  useSeo({ path: '/about', title: 'About', description: `${s.legal_name} started as classmates who worked well together and grew into a research, product development and design company in Kathmandu.` });
+  const { settings: s, team, sections, services, projects } = useSiteContent();
+  useSeo({ path: '/about', title: 'About us', description: `${s.legal_name} started as classmates in Kathmandu who kept building together. One team for research, design and development.` });
+  const sec = (k: SectionKind) => withDefaults<any>(sections.find((x) => x.kind === k) ?? fallbackSections.find((x) => x.kind === k)!);
+  const values = s.values_list ?? [];
+  const pr = projects.find((p) => p.slug === 'prayogya');
+  const people = [...team].sort((a, b) => Number(b.is_founder) - Number(a.is_founder) || a.sort_order - b.sort_order);
 
   return (
-    <>
-      <PageHero crumbs={[{ to: '/', label: 'Home' }, { label: 'About' }]} title={s.story_title} intro="A company built by people who already worked well together before they had clients." />
+    <div className="hp">
+      <Gradients />
+      <PageTop
+        crumbs={[{ to: '/', label: 'Home' }, { label: 'About' }]}
+        chip="About us"
+        title={<>One team, from first question to <em>launch.</em></>}
+        lead={s.mission}
+        art={
+          <div className="art" aria-hidden="true">
+            <Orbit style={{ right: -40, top: -20 }} size={420} dot={[60, 70]} small={false} />
+            <div className="frame photo"><img src="/img/prayogya-who-students.webp" alt="" /></div>
+            <div className="tagc" style={{ left: 0, bottom: 40 }}><b>Kathmandu, Nepal</b>Working with clients worldwide</div>
+          </div>
+        }
+      />
 
-      <section className="pb-24">
-        <Container className="grid gap-12 lg:grid-cols-12">
-          <div className="relative lg:col-span-4">
-            <div className="sticky top-28 space-y-4">
-              {[
-                ['Classroom', 'Classmates building projects together'],
-                ['First work', 'Real projects, real deadlines'],
-                ['Company', s.legal_name],
-              ].map(([t, d], i) => (
-                <div key={t} className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <span className={`h-3 w-3 rounded-full ${i === 2 ? 'bg-citrus' : 'bg-forest'}`} />
-                    {i < 2 && <span className="w-px flex-1 bg-forest/20" />}
-                  </div>
-                  <div className="pb-6">
-                    <p className="font-display text-xl font-semibold">{t}</p>
-                    <p className="text-sm text-moss">{d}</p>
-                  </div>
-                </div>
+      <Story c={sec('story')} hideCta />
+
+      {values.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="What we believe" title={<>How we like<br />to work.</>} text="The things we hold on to on every project, big or small." />
+            <div className="vals">{values.map((v, i) => <div key={v.name}><b>{i + 1}</b><h3>{v.name}</h3><p>{v.text}</p></div>)}</div>
+          </div>
+        </section>
+      )}
+
+      <div id="how-we-work" style={{ height: 50 }} />
+      <Process c={sec('process')} />
+
+      {people.length > 0 && (
+        <section className="blk">
+          <div className="wrap">
+            <BlockHead chip="The team" title="The people behind BlinkBuzz." />
+            <div className="team">
+              {people.map((m) => (
+                <article key={m.id}>
+                  <div className="ph" style={m.photo_url ? { backgroundImage: `url(${m.photo_url})` } : undefined}>{!m.photo_url && m.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
+                  <h3>{m.name}</h3>
+                  <p>{m.role}</p>
+                  {m.bio && <p style={{ marginTop: 6 }}>{m.bio}</p>}
+                  {m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+                </article>
               ))}
             </div>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6">
-            {s.story_body ? <Markdown source={s.story_body} className="text-lg" /> : <p className="text-lg text-moss">Our story is being written. Check back soon.</p>}
-          </div>
-        </Container>
-      </section>
-
-      {founders.length > 0 && (
-        <section className="bg-white py-24 sm:py-28">
-          <Container>
-            <h2 className="display text-[clamp(2rem,4.4vw,3.6rem)] font-bold">The founders</h2>
-            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">{founders.map((m) => <Person key={m.id} m={m} large />)}</div>
-          </Container>
         </section>
       )}
 
-      <section className="bg-forest py-24 text-ivory sm:py-28">
-        <Container>
-          <h2 className="display max-w-[14ch] text-[clamp(2rem,4.4vw,3.6rem)] font-bold">What we hold ourselves to</h2>
-          <dl className="mt-14 grid gap-px overflow-hidden rounded-[24px] bg-ivory/10 sm:grid-cols-2">
-            {values.map((v) => (
-              <div key={v.name} className="bg-forest p-8 sm:p-10">
-                <dt className="display text-2xl font-bold">{v.name}</dt>
-                <dd className="mt-3 leading-relaxed text-ivory/70">{v.text}</dd>
+      {pr && (
+        <section className="blk">
+          <div className="wrap">
+            <div className="prband">
+              <div className="im" style={{ backgroundImage: `url(${pr.gallery[0] || pr.image_url})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundColor: '#0F1E17' }} />
+              <div className="tx">
+                <Orbit style={{ right: -120, bottom: -140 }} size={360} light small={false} dot={[60, 60]} />
+                <span className="chip" style={{ background: 'rgba(245,243,236,.08)', color: '#F5F3EC' }}><i />Our own project</span>
+                <h2 style={{ marginTop: 16 }}>Prayogya</h2>
+                <p>{pr.summary}</p>
+                <div className="acts">
+                  <Btn to={`/portfolio/${pr.slug}`}>Read the story</Btn>
+                  <Link to="/careers">Work or collaborate with us</Link>
+                </div>
               </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
-      {others.length > 0 && (
-        <section className="py-24 sm:py-28">
-          <Container>
-            <h2 className="display text-[clamp(2rem,4.4vw,3.6rem)] font-bold">The team</h2>
-            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{others.map((m) => <Person key={m.id} m={m} />)}</div>
-          </Container>
+            </div>
+          </div>
         </section>
       )}
 
-      <section className={`${others.length ? 'pb-24' : 'py-24'}`}>
-        <Container>
-          <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-sage p-8 sm:flex-row sm:items-center sm:p-12">
-            <div>
-              <h2 className="display text-3xl font-bold">Want to build with us?</h2>
-              <p className="mt-2 text-forest/70">Students, graduates, freelancers and partner agencies are welcome.</p>
-            </div>
-            <Link to="/careers" className="shrink-0 rounded-full bg-forest px-6 py-3 font-semibold text-ivory">Careers and collaboration</Link>
-          </div>
-        </Container>
-      </section>
-
-      <ClosingCta />
-    </>
+      <Contact c={sec('contact')} services={services} settings={s} />
+    </div>
   );
 }

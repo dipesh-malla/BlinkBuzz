@@ -80,7 +80,7 @@ export default function Footer() {
             <h5>Company</h5>
             <ul>
               <li><Link to="/about">About Us</Link></li>
-              <li><Link to="/about#process">Our Process</Link></li>
+              <li><Link to="/about#how-we-work">How We Work</Link></li>
               <li><Link to="/portfolio">Work</Link></li>
               {posts.length > 0 && <li><Link to="/insights">Insights</Link></li>}
               <li><Link to="/careers">Careers</Link></li>
@@ -91,7 +91,6 @@ export default function Footer() {
             <ul>
               <li><Link to="/services/research-and-development">Research &amp; Development</Link></li>
               <li><Link to="/#faq">FAQs</Link></li>
-              <li><Link to="/quote">Get a Quote</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
             </ul>
           </nav>

@@ -1,40 +1,61 @@
-import { useSearchParams } from 'react-router-dom';
-import ProjectCard from '../components/ProjectCard';
-import { ClosingCta, Container, PageHero } from '../components/ui';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
+import { withDefaults, fallbackSections } from '../lib/home';
 import { useSeo } from '../lib/seo';
+import { Gradients } from '../components/sections/shared';
+import PageTop from '../components/sections/PageTop';
+import Contact from '../components/sections/Contact';
+
+const FILTERS: { label: string; slug: string | null }[] = [
+  { label: 'All', slug: null },
+  { label: 'Websites', slug: 'web-development' },
+  { label: 'Apps', slug: 'software-and-mobile-apps' },
+  { label: 'Branding', slug: 'graphic-and-brand-design' },
+  { label: 'UI/UX', slug: 'ui-ux-and-product-design' },
+  { label: 'Research', slug: 'research-and-development' },
+];
 
 export default function Portfolio() {
-  const { projects, services } = useSiteContent();
-  const [params, setParams] = useSearchParams();
-  const filter = params.get('service') ?? '';
-  const used = services.filter((s) => projects.some((p) => p.service_slugs.includes(s.slug)));
-  const list = filter ? projects.filter((p) => p.service_slugs.includes(filter)) : projects;
-  useSeo({ path: '/portfolio', title: 'Work', description: 'Case studies and sample projects from BlinkBuzz: research, product development and design.' });
-
+  const { projects, services, sections, settings } = useSiteContent();
+  const [f, setF] = useState<string | null>(null);
+  useSeo({ path: '/portfolio', title: 'Our work', description: 'Projects by Blink Buzz Creation: Prayogya and sample projects that show how we research, design and build.' });
+  const contact = withDefaults<any>(sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!);
+  const list = [...projects].sort((a, b) => Number(a.is_sample) - Number(b.is_sample) || a.sort_order - b.sort_order).filter((p) => !f || p.service_slugs.includes(f));
+  const name = (slug: string) => services.find((s) => s.slug === slug)?.title.split(' &')[0] ?? slug;
   return (
-    <>
-      <PageHero crumbs={[{ to: '/', label: 'Home' }, { label: 'Work' }]} title="Work we've brought to life." intro="Each case study shows the problem, what we did and the result. Projects marked “Sample project” show how we work where client work can't be named yet." />
-      <section className="pb-24">
-        <Container>
-          {used.length > 1 && (
-            <div role="group" aria-label="Filter by service" className="-mx-5 mb-12 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
-              <button aria-pressed={!filter} onClick={() => setParams({})} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition ${!filter ? 'bg-forest text-ivory' : 'bg-white hover:bg-sage'}`}>All work</button>
-              {used.map((s) => (
-                <button key={s.slug} aria-pressed={filter === s.slug} onClick={() => setParams({ service: s.slug })} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition ${filter === s.slug ? 'bg-forest text-ivory' : 'bg-white hover:bg-sage'}`}>{s.title}</button>
-              ))}
-            </div>
-          )}
-          {list.length ? (
-            <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
-              {list.map((p) => <ProjectCard key={p.id} p={p} services={services} />)}
-            </div>
-          ) : (
-            <p className="rounded-3xl bg-white p-10 text-center text-moss">No projects in this service line yet.</p>
-          )}
-        </Container>
+    <div className="hp">
+      <Gradients />
+      <PageTop
+        crumbs={[{ to: '/', label: 'Home' }, { label: 'Work' }]}
+        chip="Our work"
+        title={<>Some things we've<br /><em>brought to life.</em></>}
+        lead="Our own projects, plus clearly labelled samples that show how we would approach common problems. Client case studies are added here as projects launch."
+      />
+      <section className="blk" style={{ paddingTop: 20 }}>
+        <div className="wrap">
+          <div className="work-filters" role="group" aria-label="Filter projects">
+            {FILTERS.map((x) => <button key={x.label} type="button" className={f === x.slug ? 'on' : ''} aria-pressed={f === x.slug} onClick={() => setF(x.slug)}>{x.label}</button>)}
+          </div>
+          <div className="pgrid">
+            {list.map((p, i) => (
+              <Link key={p.slug} to={`/portfolio/${p.slug}`} className={`pcard2${i === 0 && !f && !p.is_sample ? ' wide' : ''}`}>
+                <div className="im" style={{ backgroundImage: p.image_url ? `url(${p.image_url})` : undefined }}>{p.is_sample && <span className="lab">Sample project</span>}</div>
+                <div className="bd">
+                  <span className="tg">{p.tagline}</span>
+                  <h3>{p.name}</h3>
+                  <p>{p.summary}</p>
+                  <div className="chips">{p.service_slugs.slice(0, 4).map((s) => <span key={s}>{name(s)}</span>)}</div>
+                  <span className="more">Read the case study →</span>
+                </div>
+              </Link>
+            ))}
+            {!list.length && <p style={{ color: '#68756C' }}>No projects in this category yet.</p>}
+          </div>
+        </div>
       </section>
-      <ClosingCta title="Your project could be the next one here." />
-    </>
+      <Contact c={{ ...contact, title: 'Have a project like these?' }} services={services} settings={settings} />
+    </div>
   );
 }

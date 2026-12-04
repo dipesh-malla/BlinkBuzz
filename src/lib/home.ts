@@ -143,7 +143,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
     label: 'Our process',
     title: 'From First Thought\nto Final Experience.',
     text: 'A seamless process, designed around your goals.',
-    cta_label: 'Discover Our Process',
+    cta_label: '',
     steps: [
       { title: 'Discover', text: 'Understand your needs.' },
       { title: 'Design', text: 'Plan the perfect solution.' },
