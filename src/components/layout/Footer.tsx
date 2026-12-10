@@ -106,7 +106,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="bot">
-          <span>© {new Date().getFullYear()} {s.legal_name}. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {s.legal_name}. All rights reserved. <span style={{ opacity: 0.7 }}>Illustrations and photos: <a href="https://www.freepik.com" target="_blank" rel="noopener noreferrer">Freepik</a></span></span>
           <span className="links">
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms &amp; Conditions</Link>

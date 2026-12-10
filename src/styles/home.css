@@ -819,3 +819,18 @@
 }
 .hp .ptop:not(.solo) h1 { font-size: clamp(42px, 5.2vw, 76px); }
 .hp .gal img { object-fit: cover; background: #0F1E17; }
+
+/* landscape illustrations: picture on top, text below, in the three middle cards */
+.hp .c-mid { flex-direction: column; }
+.hp .c-mid .vis { position: relative; right: auto; top: auto; bottom: auto; width: auto; height: 104px; margin: 14px 14px 0; order: -1; border-radius: 14px; background: #fff; }
+.hp .c-mid .svimg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); filter: none; }
+.hp .c-mid .txt { width: auto; padding: 12px 18px 58px; }
+.hp .c-wide .vis { background: #fff; border-radius: 16px; top: 14px; bottom: 14px; right: 14px; }
+.hp .c-wide .svimg { inset: 6px; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); filter: none; }
+.hp .c-low .ic { background: #fff; border-radius: 14px; }
+.hp .c-wide .vis { margin: 12px 0 12px 12px; }
+@media (max-width: 560px) {
+  .hp .c-wide { flex-direction: column; }
+  .hp .c-wide .vis { width: auto; height: 150px; margin: 14px 14px 0; }
+  .hp .c-wide .txt { padding: 12px 18px 58px; }
+}
