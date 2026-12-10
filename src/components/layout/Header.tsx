@@ -92,7 +92,7 @@ export default function Header() {
                   <div className="flex flex-col bg-forest p-5 text-ivory">
                     {rd && (
                       <Link to={`/services/${rd.slug}`} className="group block">
-                        <span className="block h-36 overflow-hidden rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url(${rd.image_url || '/img/bulb.webp'})` }} />
+                        <span className="block h-36 overflow-hidden rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url(${rd.image_url || '/img/bulb-v2.webp'})` }} />
                         <span className="mt-4 block text-xs font-medium text-citrus">Built into every project</span>
                         <span className="mt-1 block font-display text-xl font-semibold">{rd.title}</span>
                         <span className="mt-1.5 block text-[13px] leading-snug text-ivory/65">{rd.summary}</span>

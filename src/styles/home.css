@@ -257,7 +257,7 @@
 .hp .rnd { position: relative; padding: 70px 0 10px; }
 .hp .rbox { position: relative; display: grid; grid-template-columns: 460px 1fr; gap: 56px; align-items: center; background: var(--forest); color: var(--ivory); border-radius: 40px; padding: 48px 56px 48px 40px; overflow: hidden; }
 .hp .rbox .art { position: relative; height: 400px; }
-.hp .rbox .art .ph { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%,-50%); border-radius: 50%; background: url(/img/bulb.webp) center/cover; box-shadow: 0 0 0 14px rgba(245,243,236,.04), 0 40px 80px -30px rgba(242,138,61,.5); }
+.hp .rbox .art .ph { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%,-50%); border-radius: 50%; background: url(/img/bulb-v2.webp) center/cover; box-shadow: 0 0 0 14px rgba(245,243,236,.04), 0 40px 80px -30px rgba(242,138,61,.5); }
 .hp .rbox .art .tag { position: absolute; background: var(--ivory); color: var(--forest); border-radius: 16px; padding: 10px 14px; font-size: 12px; box-shadow: 0 16px 30px -18px rgba(0,0,0,.6); z-index: 3; }
 .hp .rbox .art .tag b { display: block; font: 600 14px var(--font-display); }
 .hp .rbox h2 { font-size: 52px; font-weight: 700; margin-top: 16px; }

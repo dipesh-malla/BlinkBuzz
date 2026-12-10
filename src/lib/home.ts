@@ -67,7 +67,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
     cta_label: 'Ask for a quote',
     audiences: [
       {
-        title: 'Startup founders', short: 'Take an idea through research, build and design with one team.', image: '/img/startups.webp',
+        title: 'Startup founders', short: 'Take an idea through research, build and design with one team.', image: '/img/startups-v2.webp',
         heading: 'Take an idea through research, build and design with one team.',
         text: 'Check the idea is worth building, ship a first version people can use, and look credible from day one.',
         services: ['research-and-development', 'software-and-mobile-apps', 'ui-ux-and-product-design', 'graphic-and-brand-design'],
@@ -78,7 +78,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         ],
       },
       {
-        title: 'Businesses and managers', short: 'A research partner, or software that fits how you work.', image: '/img/organizations.webp',
+        title: 'Businesses and managers', short: 'A research partner, or software that fits how you work.', image: '/img/organizations-v2.webp',
         heading: 'Software and research that fit how your business already works.',
         text: 'Replace spreadsheets and phone calls with tools your team will actually use, and make decisions with real data.',
         services: ['web-development', 'software-and-mobile-apps', 'seo-and-website-optimization', 'website-maintenance-and-support'],
@@ -89,7 +89,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         ],
       },
       {
-        title: 'Product and design leads', short: 'UI/UX support your developers can build from.', image: '/img/individuals.webp',
+        title: 'Product and design leads', short: 'UI/UX support your developers can build from.', image: '/img/individuals-v2.webp',
         heading: 'Design and testing support that slots into your team.',
         text: 'Get research-backed UI/UX, a design system your developers can build from, and testing before every release.',
         services: ['ui-ux-and-product-design', 'testing-and-quality-assurance', 'research-and-development'],
@@ -126,7 +126,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
     title_1: 'Not sure it will work?',
     title_2: "Let's find out first.",
     lead: 'Before you spend on a full build, we check the idea against real users, real data and real technical limits. Then you decide with evidence.',
-    image: '/img/bulb.webp',
+    image: '/img/bulb-v2.webp',
     tag1_title: 'Is it worth building?',
     tag1_text: 'Feasibility in weeks, not months',
     tag2_title: 'Prototype first',

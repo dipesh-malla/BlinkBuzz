@@ -25,7 +25,7 @@ export default function Insights({ c, posts }: { c: C; posts: Post[] }) {
           <div className="posts">
             {list.map((p) => (
               <Link className="post" key={p.slug} to={`/insights/${p.slug}`}>
-                <div className="im" style={{ backgroundImage: p.cover_url ? `url(${p.cover_url})` : 'url(/img/post1.webp)' }} />
+                <div className="im" style={{ backgroundImage: p.cover_url ? `url(${p.cover_url})` : 'url(/img/post1-v2.webp)' }} />
                 <div className="bd"><b>{p.title}</b><span>{p.category}</span></div>
               </Link>
             ))}

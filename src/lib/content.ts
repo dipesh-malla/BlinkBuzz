@@ -50,14 +50,14 @@ const S = (slug: string, grp: Service['grp'], title: string, summary: string, ic
 
 /** Mirrors the services table, used only if Supabase can't be reached. */
 export const fallbackServices: Service[] = [
-  { ...S('research-and-development', 'rd', 'Research & Development', 'Feasibility studies, prototypes and technical research before you invest in a full build.', 'search', 0), image_url: '/img/bulb.webp' },
-  { ...S('web-development', 'core', 'Web Development', 'Modern, fast and scalable web solutions.', 'code', 1), image_url: '/img/svc-web.webp' },
-  { ...S('software-and-mobile-apps', 'core', 'Software & Mobile App Development', 'Custom apps for real-world impact.', 'phone', 2), image_url: '/img/svc-app.webp' },
-  { ...S('graphic-and-brand-design', 'core', 'Graphic & Brand Identity Design', 'Build a strong brand presence.', 'spark', 3), image_url: '/img/svc-brand.webp' },
-  { ...S('ui-ux-and-product-design', 'core', 'UI/UX & Product Design', 'Design experiences people love.', 'pen', 4), image_url: '/img/svc-uiux.webp' },
-  { ...S('testing-and-quality-assurance', 'core', 'Software Testing & Quality Assurance', 'Deliver reliable and bug-free products.', 'shield', 5), image_url: '/img/svc-qa.webp' },
-  { ...S('seo-and-website-optimization', 'core', 'SEO & Website Optimization', 'Get found. Grow faster.', 'chart', 6), image_url: '/img/svc-seo.webp' },
-  { ...S('website-maintenance-and-support', 'core', 'Website Maintenance & Technical Support', 'Keep your digital presence at its best.', 'gear', 7), image_url: '/img/svc-maint.webp' },
+  { ...S('research-and-development', 'rd', 'Research & Development', 'Feasibility studies, prototypes and technical research before you invest in a full build.', 'search', 0), image_url: '/img/bulb-v2.webp' },
+  { ...S('web-development', 'core', 'Web Development', 'Modern, fast and scalable web solutions.', 'code', 1), image_url: '/img/svc-web-v2.webp' },
+  { ...S('software-and-mobile-apps', 'core', 'Software & Mobile App Development', 'Custom apps for real-world impact.', 'phone', 2), image_url: '/img/svc-app-v2.webp' },
+  { ...S('graphic-and-brand-design', 'core', 'Graphic & Brand Identity Design', 'Build a strong brand presence.', 'spark', 3), image_url: '/img/svc-brand-v2.webp' },
+  { ...S('ui-ux-and-product-design', 'core', 'UI/UX & Product Design', 'Design experiences people love.', 'pen', 4), image_url: '/img/svc-uiux-v2.webp' },
+  { ...S('testing-and-quality-assurance', 'core', 'Software Testing & Quality Assurance', 'Deliver reliable and bug-free products.', 'shield', 5), image_url: '/img/svc-qa-v2.webp' },
+  { ...S('seo-and-website-optimization', 'core', 'SEO & Website Optimization', 'Get found. Grow faster.', 'chart', 6), image_url: '/img/svc-seo-v2.webp' },
+  { ...S('website-maintenance-and-support', 'core', 'Website Maintenance & Technical Support', 'Keep your digital presence at its best.', 'gear', 7), image_url: '/img/svc-maint-v2.webp' },
 ];
 
 export type SiteContent = {
