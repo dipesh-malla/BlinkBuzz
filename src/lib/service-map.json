@@ -1,0 +1,165 @@
+{
+  "pillars": [
+    {
+      "slug": "product-and-software-development",
+      "title": "Product and Software Development",
+      "short": "Software Development",
+      "summary": "Websites, apps and custom software, built, tested and supported.",
+      "headline": "We build websites, web apps, mobile apps and custom software. Every project is tested before release and supported after it.",
+      "icon": "code",
+      "image_url": "/img/svc-web-v2.webp",
+      "children_title": "What we build",
+      "process_title": "How a build runs",
+      "process": [
+        {
+          "name": "Plan",
+          "text": "Agree the scope, the users and what success looks like."
+        },
+        {
+          "name": "Build",
+          "text": "Work in short stages, so you see progress every week."
+        },
+        {
+          "name": "Test",
+          "text": "Every release is checked before real users see it."
+        },
+        {
+          "name": "Launch",
+          "text": "We handle hosting, app stores, domains and handover."
+        },
+        {
+          "name": "Support",
+          "text": "Updates, fixes and improvements after go-live."
+        }
+      ],
+      "tags": [
+        "Websites",
+        "Web apps",
+        "Mobile apps",
+        "Testing & QA",
+        "SEO",
+        "Maintenance"
+      ]
+    },
+    {
+      "slug": "product-design",
+      "title": "Product Design",
+      "short": "Product Design",
+      "summary": "UI/UX and graphic design for products people enjoy using.",
+      "headline": "We design the screens people use and the brand they recognise. Our designers work from user research and test ideas before development starts.",
+      "icon": "pen",
+      "image_url": "/img/svc-uiux-v2.webp",
+      "children_title": "What we design",
+      "process_title": "Our design process",
+      "process": [
+        {
+          "name": "Understand",
+          "text": "Learn who the users are and what they are trying to do."
+        },
+        {
+          "name": "Sketch",
+          "text": "Explore flows and layouts quickly, on paper and in Figma."
+        },
+        {
+          "name": "Prototype",
+          "text": "Clickable screens that feel like the real product."
+        },
+        {
+          "name": "Test",
+          "text": "Put the prototype in front of real users and fix what trips them up."
+        },
+        {
+          "name": "Hand over",
+          "text": "Finished designs, specs and assets your developers can build from."
+        }
+      ],
+      "tags": [
+        "UI/UX",
+        "Brand identity",
+        "User research",
+        "Prototypes",
+        "Logos"
+      ]
+    },
+    {
+      "slug": "research-and-development",
+      "title": "Research and Development",
+      "short": "Research",
+      "summary": "Market, product and technology research before you build.",
+      "headline": "We research the market, the product and the technology before you commit to a full build. The result is a clear decision, backed by evidence, on what to build and how.",
+      "icon": "search",
+      "image_url": "/img/bulb-v2.webp",
+      "children_title": "What we research",
+      "process_title": "How a research project runs",
+      "process": [
+        {
+          "name": "Question",
+          "text": "Agree exactly what you need to know and the decision it feeds."
+        },
+        {
+          "name": "Research",
+          "text": "Talk to users, study the market and test the technology."
+        },
+        {
+          "name": "Findings",
+          "text": "What we found, written in plain language with the evidence."
+        },
+        {
+          "name": "Recommendation",
+          "text": "A clear go, change or stop, and what to do next."
+        }
+      ],
+      "tags": [
+        "Market research",
+        "Feasibility",
+        "Prototypes",
+        "Tech research",
+        "AI testing"
+      ]
+    }
+  ],
+  "legacy": {
+    "web-development": [
+      "product-and-software-development",
+      "website-development"
+    ],
+    "software-and-mobile-apps": [
+      "product-and-software-development",
+      "software-development"
+    ],
+    "testing-and-quality-assurance": [
+      "product-and-software-development",
+      "software-testing-qa"
+    ],
+    "seo-and-website-optimization": [
+      "product-and-software-development",
+      "seo-website-optimization"
+    ],
+    "website-maintenance-and-support": [
+      "product-and-software-development",
+      "maintenance-support"
+    ],
+    "ui-ux-and-product-design": [
+      "product-design",
+      "ui-ux-design"
+    ],
+    "graphic-and-brand-design": [
+      "product-design",
+      "graphic-design"
+    ]
+  },
+  "short": {
+    "website-development": "Websites",
+    "software-development": "Software",
+    "mobile-app-development": "Mobile apps",
+    "software-testing-qa": "Testing & QA",
+    "seo-website-optimization": "SEO",
+    "maintenance-support": "Maintenance",
+    "ui-ux-design": "UI/UX",
+    "graphic-design": "Brand identity",
+    "research-and-development": "Research",
+    "market-and-business-research": "Market research",
+    "product-research-and-development": "Product research",
+    "technology-research-and-innovation": "Technology research"
+  }
+}

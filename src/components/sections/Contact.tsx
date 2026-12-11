@@ -5,29 +5,26 @@ import { supabase, supabaseReady } from '../../lib/supabase';
 import { track } from '../../lib/analytics';
 import { useSpamGuard } from '../ui';
 import { Chip, Orbit } from './shared';
+import { findService, pickable, shortName } from '../../lib/services';
 
 type C = { label: string; title: string; lead: string; steps: { text: string }[]; form_title: string };
 
 const BUDGETS = ['Not sure yet', 'Under Rs 1 lakh', 'Rs 1–3 lakh', 'Rs 3–5 lakh', 'Rs 5–10 lakh', 'Over Rs 10 lakh'];
 const STARTS = ['As soon as possible', 'Within a month', 'In 1–3 months', 'Just exploring'];
 
-// short names for the service chips
-const short = (t: string) =>
-  t.replace('Software & Mobile App Development', 'Software & Apps').replace('Graphic & Brand Identity Design', 'Brand Identity').replace('UI/UX & Product Design', 'UI/UX')
-    .replace('Software Testing & Quality Assurance', 'Testing & QA').replace('SEO & Website Optimization', 'SEO').replace('Website Maintenance & Technical Support', 'Maintenance');
-
 /** The contact section used on the home page and the Contact page. Saved to the inbox first, then emailed. */
 export default function Contact({ c, services, settings, preset }: { c: C; services: Service[]; settings: Settings; preset?: string }) {
   const { search, pathname } = useLocation();
-  const order = [...services.filter((s) => s.grp !== 'rd'), ...services.filter((s) => s.grp === 'rd')];
+  const order = pickable(services);
   const [picked, setPicked] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
   const guard = useSpamGuard();
 
   useEffect(() => {
-    const s = new URLSearchParams(search).get('service') ?? preset;
-    if (s && services.some((x) => x.slug === s)) setPicked([s]);
+    const s = findService(services, new URLSearchParams(search).get('service') ?? preset);
+    if (s && order.some((x) => x.slug === s.slug)) setPicked([s.slug]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, services, preset]);
 
   const toggle = (slug: string) => setPicked((p) => (p.includes(slug) ? p.filter((x) => x !== slug) : [...p, slug]));
@@ -110,7 +107,7 @@ export default function Contact({ c, services, settings, preset }: { c: C; servi
                   <legend>What do you need help with?</legend>
                   <div className="chips2">
                     {order.map((s) => (
-                      <button type="button" key={s.slug} className={picked.includes(s.slug) ? 'on' : ''} aria-pressed={picked.includes(s.slug)} onClick={() => toggle(s.slug)}>{short(s.title)}</button>
+                      <button type="button" key={s.slug} className={picked.includes(s.slug) ? 'on' : ''} aria-pressed={picked.includes(s.slug)} onClick={() => toggle(s.slug)}>{shortName(s)}</button>
                     ))}
                   </div>
                 </fieldset>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { findService, pathFor } from '../../lib/services';
 import { Link } from 'react-router-dom';
 import type { Audience } from '../../lib/home';
 import type { Service } from '../../lib/types';
@@ -11,7 +12,7 @@ export default function Ambition({ c, services }: { c: C; services: Service[] })
   const list = c.audiences.slice(0, 4);
   const a = list[on] ?? list[0];
   if (!a) return null;
-  const titleOf = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
+  const titleOf = (slug: string) => findService(services, slug)?.title ?? slug;
   return (
     <section className="amb" id="solutions">
       <svg className="deco" style={{ left: -80, top: 80, width: 520, height: 700 }} viewBox="0 0 520 700" aria-hidden="true">
@@ -40,7 +41,7 @@ export default function Ambition({ c, services }: { c: C; services: Service[] })
             <h3 style={{ marginTop: 12 }}>{a.heading}</h3>
             <p>{a.text}</p>
             <div className="lab">Where we'd usually start</div>
-            <div className="chips">{a.services.map((s) => <Link key={s} to={`/services/${s}`}>{titleOf(s)}</Link>)}</div>
+            <div className="chips">{a.services.map((s) => <Link key={s} to={pathFor(services, s)}>{titleOf(s)}</Link>)}</div>
             <Btn to={`/contact?service=${a.services[0] ?? ''}#form`} style={{ marginTop: 30 }}>{c.cta_label}</Btn>
           </div>
           <div className="r">

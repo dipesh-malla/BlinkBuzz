@@ -21,15 +21,30 @@ async function rows(path) {
   }
 }
 
+// three main services with sub-pages; old flat addresses forward to the new ones (same map as the site)
+const MAP = JSON.parse(readFileSync('src/lib/service-map.json', 'utf8'));
+function tree(rows) {
+  const list = rows.map((r) => {
+    if (r.parent) return { ...r };
+    const old = MAP.legacy[r.slug];
+    return old ? { ...r, slug: old[1], parent: old[0] } : { ...r, parent: null };
+  });
+  for (const p of MAP.pillars) if (!list.some((x) => x.slug === p.slug && !x.parent)) list.push({ slug: p.slug, title: p.title, summary: p.summary, parent: null, sort_order: 0 });
+  return list;
+}
+const svcPath = (s) => (s.parent ? `/services/${s.parent}/${s.slug}` : `/services/${s.slug}`);
+
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const [settingsRows, services, projects, posts, seo] = await Promise.all([
+const [settingsRows, serviceRows, projects, posts, seo] = await Promise.all([
   rows('site_settings?select=company_name,legal_name,site_title,footer_tagline,hero_subtitle,og_image_url,email&id=eq.1'),
-  rows('services?select=slug,title,summary,seo_title,seo_description,offerings&published=eq.true&slug=not.is.null&order=sort_order'),
+  rows('services?select=*&published=eq.true&slug=not.is.null&order=sort_order'),
   rows('projects?select=slug,name,summary,seo_description,image_url,is_sample&published=eq.true&slug=not.is.null&order=sort_order'),
   rows('posts?select=slug,title,excerpt,seo_description,cover_url,published_at&published=eq.true'),
   rows('page_seo?select=*'),
 ]);
 const st = settingsRows[0] ?? {};
+const services = tree(serviceRows);
+const titleOf = (slug) => services.find((x) => x.slug === slug && !x.parent)?.title ?? slug;
 const brand = st.legal_name || 'Blink Buzz Creation';
 const siteTitle = st.site_title || 'Blink Buzz Creation | Software, Web & App Development Company in Nepal';
 const defDesc = st.footer_tagline || 'A software and digital product company in Kathmandu, Nepal: websites, apps, brands and UI/UX, with research and development built in.';
@@ -50,20 +65,20 @@ const pages = [
     ],
   },
   { path: '/about', title: `About Us | ${brand}`, desc: `${brand} is a software and digital product company in Kathmandu, started by classmates who kept building together. One team for research, design and development.`, img: og('about'), priority: '0.8', ld: [crumbs([['Home', '/'], ['About', '/about']])] },
-  { path: '/services', title: `Services: Web, App, Software & Design in Nepal | ${brand}`, desc: `Web development, mobile apps and software, brand identity, UI/UX design, software testing, SEO and maintenance, with research and development built in. ${brand}, Kathmandu.`, priority: '0.9', img: og('services'), ld: [crumbs([['Home', '/'], ['Services', '/services']])] },
+  { path: '/services', title: `Our Services: Software Development, Product Design and R&D in Nepal | ${brand}`, desc: `${brand} researches ideas, designs products and builds them: product and software development, product design, and research and development, from Kathmandu.`, priority: '0.9', img: og('services'), ld: [crumbs([['Home', '/'], ['Services', '/services']])] },
   ...services.map((s) => ({
-    path: `/services/${s.slug}`, title: `${s.seo_title || s.title} | ${brand}`, desc: s.seo_description || s.summary, priority: '0.9', img: og(s.slug),
+    path: svcPath(s), title: `${s.seo_title || s.title} | ${brand}`, desc: s.seo_description || s.summary, priority: s.parent ? '0.8' : '0.9', img: og(s.slug),
     ld: [
-      { '@context': 'https://schema.org', '@type': 'Service', name: s.title, serviceType: s.title, description: s.seo_description || s.summary, areaServed: ['Nepal', 'Worldwide'], provider: ORG, url: `${SITE}/services/${s.slug}` },
-      crumbs([['Home', '/'], ['Services', '/services'], [s.title, `/services/${s.slug}`]]),
+      { '@context': 'https://schema.org', '@type': 'Service', name: s.title, serviceType: s.title, description: s.seo_description || s.summary, areaServed: ['Nepal', 'Worldwide'], provider: ORG, url: SITE + svcPath(s) },
+      crumbs([['Home', '/'], ['Services', '/services'], ...(s.parent ? [[titleOf(s.parent), `/services/${s.parent}`]] : []), [s.title, svcPath(s)]]),
     ],
   })),
-  { path: '/portfolio', title: `Our Work & Case Studies | ${brand}`, desc: `Projects by ${brand}: Prayogya and sample projects that show how we research, design and build.`, img: og('work'), priority: '0.8', ld: [crumbs([['Home', '/'], ['Work', '/portfolio']])] },
+  { path: '/work', title: `Our Work & Case Studies | ${brand}`, desc: `Case studies by ${brand}: Prayogya and labelled sample projects that show how we research, design and build.`, img: og('work'), priority: '0.8', ld: [crumbs([['Home', '/'], ['Work', '/work']])] },
   ...projects.map((p) => ({
-    path: `/portfolio/${p.slug}`, title: `${p.name}${p.is_sample ? ' (sample project)' : ' case study'} | ${brand}`, desc: p.seo_description || p.summary, img: og(p.slug) || abs(p.image_url), priority: p.is_sample ? '0.4' : '0.7',
+    path: `/work/${p.slug}`, title: `${p.name}${p.is_sample ? ' (sample project)' : ' case study'} | ${brand}`, desc: p.seo_description || p.summary, img: og(p.slug) || abs(p.image_url), priority: p.is_sample ? '0.4' : '0.7',
     ld: [
-      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url: `${SITE}/portfolio/${p.slug}`, creator: ORG },
-      crumbs([['Home', '/'], ['Work', '/portfolio'], [p.name, `/portfolio/${p.slug}`]]),
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url: `${SITE}/work/${p.slug}`, creator: ORG },
+      crumbs([['Home', '/'], ['Work', '/work'], [p.name, `/work/${p.slug}`]]),
     ],
   })),
   ...(posts.length ? [{ path: '/insights', title: `Insights | ${brand}`, desc: `Articles on research, building and design from the ${brand} team.` }] : []),
@@ -103,7 +118,7 @@ function render(p) {
     ...(p.ld ?? []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ');
   // a plain-text version of the page for crawlers that don't run JavaScript
-  const nos = `<noscript><h1>${esc(title.split(' | ')[0])}</h1><p>${esc(desc)}</p><p><a href="/">Home</a> · <a href="/services">Services</a> · <a href="/portfolio">Work</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></p></noscript>`;
+  const nos = `<noscript><h1>${esc(title.split(' | ')[0])}</h1><p>${esc(desc)}</p><p><a href="/">Home</a> · <a href="/services">Services</a> · <a href="/work">Work</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></p></noscript>`;
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/\s*<meta name="(description|robots|twitter:[^"]+)"[^>]*>/g, '')
@@ -121,6 +136,22 @@ for (const p of pages) {
 }
 copyFileSync('dist/index.html', 'dist/404.html');
 
+// Old addresses: GitHub Pages can't send real 301 redirects, so each old address gets a tiny page that
+// forwards at once. Search engines treat an instant refresh like a permanent redirect, and the canonical
+// link points them at the new address.
+const moved = [
+  ...Object.entries(MAP.legacy).map(([old, [parent, slug]]) => [`/services/${old}`, `/services/${parent}/${slug}`]),
+  ...services.filter((s) => s.parent).map((s) => [`/services/${s.slug}`, svcPath(s)]),
+  ['/portfolio', '/work'],
+  ...[...new Set(['prayogya', 'clinic-booking-sample', 'retail-dashboard-sample', ...projects.map((p) => p.slug)])].map((slug) => [`/portfolio/${slug}`, `/work/${slug}`]),
+].filter(([from]) => !pages.some((p) => p.path === from));
+for (const [from, to] of moved) {
+  const url = SITE + to;
+  const file = join('dist', from, 'index.html');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This page has moved</title><link rel="canonical" href="${url}"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script></head><body><p>This page has moved to <a href="${to}">${url}</a>.</p></body></html>\n`);
+}
+
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -128,4 +159,4 @@ ${pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE}${p.path}</loc>
 </urlset>
 `;
 writeFileSync('dist/sitemap.xml', sitemap);
-console.log(`seo-build: ${pages.length} pages${base ? '' : ' (no Supabase env: service/case-study pages skipped)'}, sitemap.xml, 404.html`);
+console.log(`seo-build: ${pages.length} pages, ${moved.length} forwarding pages${base ? '' : ' (no Supabase env: built from the default service list; case studies skipped)'}, sitemap.xml, 404.html`);

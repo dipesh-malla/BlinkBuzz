@@ -7,6 +7,7 @@ import { Gradients, Orbit } from '../components/sections/shared';
 import PageTop, { BlockHead } from '../components/sections/PageTop';
 import Contact from '../components/sections/Contact';
 import NotFound from './NotFound';
+import { findService, projectPillars, servicePath } from '../lib/services';
 
 const host = (u: string) => { try { return new URL(u).host; } catch { return u; } };
 
@@ -16,28 +17,37 @@ export default function ProjectPage() {
   const { projects, services, sections, settings, loading } = useSiteContent();
   const p = projects.find((x) => x.slug === slug);
   useSeo({
-    path: `/portfolio/${slug}`,
+    path: `/work/${slug}`,
     title: p ? `${p.name}${p.is_sample ? ' (sample project)' : ' case study'}` : undefined,
     description: p?.seo_description || p?.summary,
     image: p?.image_url,
     jsonLd: p && [
-      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url: `${SITE_URL}/portfolio/${p.slug}`, ...(p.image_url ? { image: SITE_URL + p.image_url } : {}), creator: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Blink Buzz Creation' } },
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url: `${SITE_URL}/work/${p.slug}`, ...(p.image_url ? { image: SITE_URL + p.image_url } : {}), creator: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Blink Buzz Creation' } },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-        { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/portfolio` },
-        { '@type': 'ListItem', position: 3, name: p.name, item: `${SITE_URL}/portfolio/${p.slug}` },
+        { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/work` },
+        { '@type': 'ListItem', position: 3, name: p.name, item: `${SITE_URL}/work/${p.slug}` },
       ] },
     ],
   });
   if (!p) return loading ? <div className="min-h-screen" /> : <NotFound />;
-  const used = p.service_slugs.map((s) => services.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
+  const used = p.service_slugs.map((s) => findService(services, s)).filter((x): x is NonNullable<typeof x> => !!x);
+  const tags = projectPillars(services, p);
+  const snap = [
+    { k: 'Client industry', v: p.industry },
+    { k: 'Services used', v: used.map((u) => u.title).join(', ') },
+    { k: 'Team', v: p.team },
+    { k: 'Duration', v: p.duration },
+    { k: 'Tools', v: p.tools.join(', ') },
+  ].filter((x) => x.v);
   const more = projects.filter((x) => x.id !== p.id).slice(0, 2);
   const contact = withDefaults<any>(sections.find((x) => x.kind === 'contact') ?? fallbackSections.find((x) => x.kind === 'contact')!);
   const story = [
-    { k: 'The problem', v: p.problem },
-    { k: 'Our approach', v: p.approach },
+    { k: 'The challenge', v: p.problem },
+    { k: 'What we did', v: p.approach },
     { k: p.is_sample ? 'How we would measure it' : 'The result', v: p.result },
   ].filter((x) => x.v);
+  const steps = p.steps.filter((x) => x.title || x.text);
   const hero = p.image_url || p.gallery[0];
   const gallery = p.gallery.filter((g) => g !== hero);
 
@@ -45,8 +55,8 @@ export default function ProjectPage() {
     <div className="hp">
       <Gradients />
       <PageTop
-        crumbs={[{ to: '/', label: 'Home' }, { to: '/portfolio', label: 'Work' }, { label: p.name }]}
-        chip={p.tagline}
+        crumbs={[{ to: '/', label: 'Home' }, { to: '/work', label: 'Work' }, { label: p.name }]}
+        chip={tags.map((t) => t.title).join(' · ') || p.tagline}
         badge={p.is_sample ? 'Sample project: shows how we work, not a real client' : undefined}
         title={p.name}
         lead={p.summary}
@@ -59,13 +69,27 @@ export default function ProjectPage() {
           ) : undefined
         }
       >
+        {p.url && (
+          <div className="acts">
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn orange">Visit {host(p.url)} <span className="ar" aria-hidden="true">↗</span></a>
+            <a href="#contact" className="tl">Start a project like this</a>
+          </div>
+        )}
         <div className="meta">
           {p.client && <div>Client<b>{p.client}</b></div>}
           {p.year && <div>Year<b>{p.year}</b></div>}
-          {used.length > 0 && <div>Services<b>{used.map((u) => u.title.split(' &')[0]).join(', ')}</b></div>}
+
           {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Website<b>{host(p.url)} ↗</b></a>}
         </div>
       </PageTop>
+
+      {snap.length > 0 && (
+        <section className="blk" style={{ paddingTop: 30 }}>
+          <div className="wrap">
+            <dl className="snap" aria-label="Snapshot">{snap.map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}</dl>
+          </div>
+        </section>
+      )}
 
       {story.length > 0 && (
         <section className="blk" style={{ paddingTop: 30 }}>
@@ -74,7 +98,19 @@ export default function ProjectPage() {
               {story.map((x, i) => (
                 <div key={x.k} className={`row${i === story.length - 1 ? ' dark' : ''}`}>
                   <div className="k"><b>{i + 1}</b><h3>{x.k}</h3></div>
-                  <p>{x.v}</p>
+                  <div>
+                    <p>{x.v}</p>
+                    {x.k === 'What we did' && steps.length > 0 && (
+                      <ol className="csteps">
+                        {steps.map((st, j) => (
+                          <li key={st.title + j}>
+                            {st.image && <img src={st.image} alt="" loading="lazy" />}
+                            <div className="c"><span>Step {j + 1}</span><h4>{st.title}</h4>{st.text && <p>{st.text}</p>}</div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -86,7 +122,18 @@ export default function ProjectPage() {
         <section className="blk">
           <div className="wrap">
             <BlockHead chip="Results" title="What changed." />
-            <div className="metrics">{p.metrics.map((m) => <div key={m.label}><b>{m.value}</b><span>{m.label}</span></div>)}</div>
+            <div className="metrics big">{p.metrics.map((m) => <div key={m.label}><b>{m.value}</b><span>{m.label}</span></div>)}</div>
+          </div>
+        </section>
+      )}
+
+      {p.quote && (
+        <section className="blk">
+          <div className="wrap">
+            <figure className="cquote">
+              <blockquote>“{p.quote.replace(/^[“"]|[”"]$/g, '')}”</blockquote>
+              {p.quote_by && <figcaption><b>{p.quote_by.split(',')[0]}</b>{p.quote_by.includes(',') ? `, ${p.quote_by.split(',').slice(1).join(',').trim()}` : ''}</figcaption>}
+            </figure>
           </div>
         </section>
       )}
@@ -102,10 +149,10 @@ export default function ProjectPage() {
       {used.length > 0 && (
         <section className="blk">
           <div className="wrap">
-            <BlockHead chip="Services used" title="What we did." />
+            <BlockHead chip="Related service" title="The services behind it." />
             <div className="rel3">
               {used.slice(0, 3).map((r) => (
-                <Link key={r.slug} to={`/services/${r.slug}`}>
+                <Link key={r.slug} to={servicePath(r)}>
                   <span className="im">{r.image_url && <img src={r.image_url} alt="" loading="lazy" />}</span>
                   <span><b>{r.title}</b><span>{r.summary}</span></span>
                   <i aria-hidden="true">→</i>
@@ -122,7 +169,7 @@ export default function ProjectPage() {
             <BlockHead chip="More work" title="Keep exploring." />
             <div className="pgrid">
               {more.map((x) => (
-                <Link key={x.slug} to={`/portfolio/${x.slug}`} className="pcard2">
+                <Link key={x.slug} to={`/work/${x.slug}`} className="pcard2">
                   <div className="im" style={{ backgroundImage: x.image_url ? `url(${x.image_url})` : undefined, height: 240 }}>{x.is_sample && <span className="lab">Sample project</span>}</div>
                   <div className="bd"><span className="tg">{x.tagline}</span><h3>{x.name}</h3><span className="more">Read the case study →</span></div>
                 </Link>
@@ -132,7 +179,7 @@ export default function ProjectPage() {
         </section>
       )}
 
-      <Contact c={{ ...contact, title: 'Want something like this?' }} services={services} settings={settings} preset={p.service_slugs[0]} />
+      <Contact c={{ ...contact, title: 'Start a project like this.' }} services={services} settings={settings} preset={used[0]?.slug} />
     </div>
   );
 }

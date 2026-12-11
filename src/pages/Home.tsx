@@ -5,6 +5,7 @@ import { SITE_URL, useSeo } from '../lib/seo';
 import { Gradients } from '../components/sections/shared';
 import Hero from '../components/sections/Hero';
 import Services from '../components/sections/Services';
+import Events from '../components/sections/Events';
 import Ambition from '../components/sections/Ambition';
 import Work from '../components/sections/Work';
 import Rnd from '../components/sections/Rnd';
@@ -60,8 +61,9 @@ export function Section({ sec, site }: { sec: HomeSection; site: ReturnType<type
   switch (sec.kind) {
     case 'hero': return <Hero c={c} />;
     case 'services': return <Services c={c} services={site.services} />;
+    case 'events': return <Events c={c} events={site.events} />;
     case 'ambition': return <Ambition c={c} services={site.services} />;
-    case 'work': return <Work c={c} projects={site.projects} />;
+    case 'work': return <Work c={c} projects={site.projects} services={site.services} />;
     case 'rnd': return <Rnd c={c} />;
     case 'process': return <Process c={c} />;
     case 'testimonials': return <Testimonials c={c} items={site.testimonials} projects={site.projects} />;

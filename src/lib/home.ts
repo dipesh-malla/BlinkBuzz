@@ -4,7 +4,7 @@
  * so new fields show up with sensible text without a migration.
  */
 
-export type SectionKind = 'hero' | 'services' | 'ambition' | 'work' | 'rnd' | 'process' | 'testimonials' | 'story' | 'insights' | 'faq' | 'contact';
+export type SectionKind = 'hero' | 'services' | 'events' | 'ambition' | 'work' | 'rnd' | 'process' | 'testimonials' | 'story' | 'insights' | 'faq' | 'contact';
 
 export type HomeSection = {
   key: string;
@@ -26,7 +26,8 @@ export type Step = { title: string; text: string };
 
 export const SECTION_META: Record<SectionKind, { name: string; describe: (c: Record<string, any>) => string }> = {
   hero: { name: 'Hero', describe: (c) => `${c.title_1} ${c.title_2} ${c.title_3}`.trim() },
-  services: { name: 'Services', describe: () => 'Service cards from Services' },
+  services: { name: 'Services', describe: () => 'The three service cards from Services' },
+  events: { name: 'Events', describe: () => 'Up to 3 events from Events, next one first' },
   ambition: { name: 'Built around your ambition', describe: (c) => `${(c.audiences ?? []).length} audiences` },
   work: { name: 'Our work', describe: (c) => `Up to ${c.limit ?? 3} featured projects` },
   rnd: { name: 'Research & Development', describe: (c) => c.title_1 },
@@ -47,9 +48,9 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
     lead: 'We turn ideas into impactful digital experiences through creative design, powerful software and thoughtful technology.',
     cta_label: 'Start a Project',
     cta_link: '/contact',
-    cta2_label: 'Explore Our Work',
-    cta2_link: '/portfolio',
-    facts: [{ text: '7 service lines' }, { text: 'Research & development built in' }, { text: 'Kathmandu · working worldwide' }],
+    cta2_label: 'Explore Our Services',
+    cta2_link: '/services',
+    facts: [{ text: 'Product and Software Development' }, { text: 'Product Design' }, { text: 'Research and Development' }],
     note_title: 'Creative Ideas. Real Impact.',
     note_text: 'Research · Build · Design',
     screen_title: 'Better Together.',
@@ -57,8 +58,13 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
   services: {
     label: 'Our services',
     title: 'Everything You Need to Move Forward.',
-    text: 'From concept to completion, we offer a full suite of digital services under one roof.',
-    cta_label: 'Explore All Services',
+    text: 'Three services from one team: we research what to build, design how it works and build it. Use one, or all three from start to finish.',
+    cta_label: 'View all services',
+  },
+  events: {
+    label: 'Events',
+    title: 'Events we run.',
+    text: 'Hackathons and events organised by Blink Buzz Creation. Each one has its own website with dates, registration and details.',
   },
   ambition: {
     label: 'Solutions',
@@ -70,7 +76,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         title: 'Startup founders', short: 'Take an idea through research, build and design with one team.', image: '/img/startups-v2.webp',
         heading: 'Take an idea through research, build and design with one team.',
         text: 'Check the idea is worth building, ship a first version people can use, and look credible from day one.',
-        services: ['research-and-development', 'software-and-mobile-apps', 'ui-ux-and-product-design', 'graphic-and-brand-design'],
+        services: ['research-and-development', 'software-development', 'ui-ux-design', 'graphic-design'],
         steps: [
           { title: 'Week 1 · Feasibility check', text: 'Is it worth building? Who will use it? A clear go, adjust or stop.' },
           { title: 'Weeks 2–3 · Brand and prototype', text: 'A name that looks the part and clickable screens to test with real users.' },
@@ -81,7 +87,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         title: 'Businesses and managers', short: 'A research partner, or software that fits how you work.', image: '/img/organizations-v2.webp',
         heading: 'Software and research that fit how your business already works.',
         text: 'Replace spreadsheets and phone calls with tools your team will actually use, and make decisions with real data.',
-        services: ['web-development', 'software-and-mobile-apps', 'seo-and-website-optimization', 'website-maintenance-and-support'],
+        services: ['website-development', 'software-development', 'seo-website-optimization', 'maintenance-support'],
         steps: [
           { title: 'Week 1 · Understand the work', text: 'We sit with your team and map what slows them down.' },
           { title: 'Weeks 2–3 · Plan and prototype', text: 'A plan with costs, and screens your staff can try.' },
@@ -92,7 +98,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         title: 'Product and design leads', short: 'UI/UX support your developers can build from.', image: '/img/individuals-v2.webp',
         heading: 'Design and testing support that slots into your team.',
         text: 'Get research-backed UI/UX, a design system your developers can build from, and testing before every release.',
-        services: ['ui-ux-and-product-design', 'testing-and-quality-assurance', 'research-and-development'],
+        services: ['ui-ux-design', 'software-testing-qa', 'research-and-development'],
         steps: [
           { title: 'Week 1 · Audit', text: 'Where users get stuck, measured, not guessed.' },
           { title: 'Weeks 2–3 · Redesign key flows', text: 'Tested with real users and documented for developers.' },
@@ -103,7 +109,7 @@ export const DEFAULTS: Record<SectionKind, Record<string, any>> = {
         title: 'Students and collaborators', short: 'Graduates, freelancers and partner agencies.', image: '/img/prayogya-who-students.webp',
         heading: 'Build with us, learn with us, or partner on bigger work.',
         text: 'We run Prayogya for students, take on freelancers for real projects, and partner with agencies that need extra hands.',
-        services: ['research-and-development', 'web-development', 'graphic-and-brand-design'],
+        services: ['research-and-development', 'website-development', 'graphic-design'],
         steps: [
           { title: 'Say hello', text: 'Tell us what you do and what you want to work on.' },
           { title: 'A short conversation', text: 'We look for a project or event that fits.' },
@@ -213,7 +219,8 @@ export const FIELDS: Record<SectionKind, Field[]> = {
     { key: 'facts', label: 'Short facts under the buttons', type: 'list', item: 'fact', max: 4, fields: [T('text', 'Fact')] },
     T('note_title', 'Sticky note'), T('note_text', 'Sticky note, small line'), T('screen_title', 'Words on the laptop screen'),
   ],
-  services: [T('label', 'Small label'), T('title', 'Heading', 'Press Enter in the box for a line break'), A('text', 'Text'), T('cta_label', 'Button')],
+  services: [T('label', 'Small label'), T('title', 'Heading', 'Press Enter in the box for a line break'), A('text', 'Text'), T('cta_label', 'Link under the cards')],
+  events: [T('label', 'Small label'), T('title', 'Heading', 'Press Enter in the box for a line break'), A('text', 'Text')],
   ambition: [
     T('label', 'Small label'), T('title', 'Heading', 'Press Enter in the box for a line break'), A('lead', 'Text beside the heading'), T('cta_label', 'Button in the dark panel'),
     {
@@ -260,7 +267,7 @@ export const FIELDS: Record<SectionKind, Field[]> = {
   ],
 };
 
-export const DEFAULT_ORDER: SectionKind[] = ['hero', 'services', 'ambition', 'work', 'rnd', 'process', 'testimonials', 'story', 'insights', 'faq', 'contact'];
+export const DEFAULT_ORDER: SectionKind[] = ['hero', 'services', 'events', 'ambition', 'work', 'rnd', 'process', 'testimonials', 'story', 'insights', 'faq', 'contact'];
 
 export const fallbackSections: HomeSection[] = DEFAULT_ORDER.map((k, i) => ({
   key: k, kind: k, position: i + 1, visible: k !== 'testimonials' && k !== 'insights', removed_at: null, content: {},

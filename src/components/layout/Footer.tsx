@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../Logo';
 import '../../styles/home.css';
+import { pillars, servicePath } from '../../lib/services';
 import { useSiteContent } from '../../lib/content';
 import { supabase, supabaseReady } from '../../lib/supabase';
 import { track } from '../../lib/analytics';
@@ -50,7 +51,7 @@ function Newsletter() {
 const ICON: Record<string, string> = { linkedin: 'in', facebook: 'f', instagram: 'ig', youtube: 'yt', x: 'x', twitter: 'x', tiktok: 'tt', github: 'gh' };
 
 export default function Footer() {
-  const { settings: s, services, posts } = useSiteContent();
+  const { settings: s, services, posts, events } = useSiteContent();
   const socials = Object.entries(s.socials ?? {}).filter(([, v]) => v);
   return (
     <div className="hp">
@@ -74,14 +75,17 @@ export default function Footer() {
           </div>
           <nav aria-label="Services">
             <h5>Services</h5>
-            <ul>{services.filter((x) => x.grp !== 'rd').map((x) => <li key={x.slug}><Link to={`/services/${x.slug}`}>{x.title}</Link></li>)}</ul>
+            <ul>
+              {pillars(services).map((x) => <li key={x.slug}><Link to={servicePath(x)}>{x.title}</Link></li>)}
+              <li><Link to="/services">All services</Link></li>
+            </ul>
           </nav>
           <nav aria-label="Company">
             <h5>Company</h5>
             <ul>
               <li><Link to="/about">About Us</Link></li>
               <li><Link to="/about#how-we-work">How We Work</Link></li>
-              <li><Link to="/portfolio">Work</Link></li>
+              <li><Link to="/work">Work</Link></li>
               {posts.length > 0 && <li><Link to="/insights">Insights</Link></li>}
               <li><Link to="/careers">Careers</Link></li>
             </ul>
@@ -89,7 +93,7 @@ export default function Footer() {
           <nav aria-label="Support">
             <h5>Support</h5>
             <ul>
-              <li><Link to="/services/research-and-development">Research &amp; Development</Link></li>
+              {events.length > 0 && <li><Link to="/#events">Events</Link></li>}
               <li><Link to="/#faq">FAQs</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
             </ul>

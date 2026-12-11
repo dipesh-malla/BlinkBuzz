@@ -6,7 +6,7 @@ export default function ProjectCard({ p, services, large = false, dark = false }
   const names = p.service_slugs.map((s) => services.find((x) => x.slug === s)?.title).filter(Boolean) as string[];
   const word = p.name.split('·')[0].trim();
   return (
-    <Link to={`/portfolio/${p.slug}`} className="group block">
+    <Link to={`/work/${p.slug}`} className="group block">
       <div className={`relative overflow-hidden rounded-[24px] ${large ? 'aspect-[16/10] md:aspect-[21/9]' : 'aspect-[4/3]'} ${dark ? 'bg-forest-2' : 'bg-forest'}`}>
         {p.image_url ? (
           <img src={p.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />

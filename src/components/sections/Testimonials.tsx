@@ -44,7 +44,7 @@ export default function Testimonials({ c, items, projects }: { c: C; items: Test
               {feat.photo_url ? <img className="av" src={feat.photo_url} alt="" /> : <div className="av">{initials(feat.name)}</div>}
               <div><b>{feat.name}</b><span>{feat.role}</span></div>
               {proj && (
-                <Link className="proj" to={`/portfolio/${proj.slug}`}>
+                <Link className="proj" to={`/work/${proj.slug}`}>
                   <i style={{ backgroundImage: proj.image_url ? `url(${proj.image_url})` : undefined }} />
                   <div><span>Project</span><b>View case study →</b></div>
                 </Link>

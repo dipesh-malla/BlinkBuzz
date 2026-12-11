@@ -11,7 +11,8 @@ import { PageTop, btn, card } from './AdminShell';
 
 // sections whose items live in their own admin screen
 const DATA_LINKS: Partial<Record<SectionKind, { to: string; label: string }>> = {
-  services: { to: '/admin/services', label: 'Edit the service cards in Services' },
+  services: { to: '/admin/services', label: 'Edit the three services and their pages in Services' },
+  events: { to: '/admin/events', label: 'Add or edit events in Events (needs at least one published event to show)' },
   work: { to: '/admin/work', label: 'Choose projects in Work and case studies (featured ones show first)' },
   testimonials: { to: '/admin/testimonials', label: 'Add and approve quotes in Testimonials' },
   insights: { to: '/admin/insights', label: 'Write articles in Insights' },

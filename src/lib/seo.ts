@@ -6,10 +6,10 @@ export const SITE_URL = 'https://www.blinkbuzz.com.np';
 type Seo = { title?: string; description?: string; path: string; image?: string | null; jsonLd?: object | object[]; noindex?: boolean; type?: 'website' | 'article' };
 
 // Branded 1200×630 share images in public/og, one per main page and service.
-const OG = new Set(['services', 'research-and-development', 'web-development', 'software-and-mobile-apps', 'graphic-and-brand-design', 'ui-ux-and-product-design', 'testing-and-quality-assurance', 'seo-and-website-optimization', 'website-maintenance-and-support', 'work', 'about', 'contact', 'prayogya']);
+const OG = new Set(['services', 'product-and-software-development', 'product-design', 'research-and-development', 'website-development', 'software-development', 'mobile-app-development', 'software-testing-qa', 'seo-website-optimization', 'maintenance-support', 'ui-ux-design', 'graphic-design', 'work', 'about', 'contact', 'prayogya']);
 export function ogImageFor(path: string): string | null {
   const last = path.split('/').filter(Boolean).pop() ?? '';
-  const key = path === '/portfolio' ? 'work' : last;
+  const key = path === '/work' ? 'work' : last;
   return OG.has(key) ? `${SITE_URL}/og/${key}.jpg` : null;
 }
 const abs = (u: string) => (u.startsWith('http') ? u : SITE_URL + (u.startsWith('/') ? u : `/${u}`));

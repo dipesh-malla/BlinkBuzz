@@ -5,6 +5,7 @@ import { Container, Crumbs, useSpamGuard } from '../components/ui';
 import { supabase, supabaseReady } from '../lib/supabase';
 import { useSiteContent } from '../lib/content';
 import { useSeo } from '../lib/seo';
+import { findService, pickable } from '../lib/services';
 import { track } from '../lib/analytics';
 
 const BUDGETS = ['Under NPR 2 lakh (about $1,500)', 'NPR 2–10 lakh ($1,500–7,500)', 'NPR 10–30 lakh ($7,500–22,500)', 'Over NPR 30 lakh ($22,500+)', 'Not sure yet'];
@@ -15,7 +16,7 @@ const STEPS = ['Service', 'Project', 'Your details'];
 export default function Quote() {
   const { services, settings } = useSiteContent();
   const [params] = useSearchParams();
-  const pre = services.find((s) => s.slug === params.get('service'));
+  const pre = findService(services, params.get('service'));
   const [step, setStep] = useState(0);
   const [f, setF] = useState({ service: pre?.title ?? '', summary: '', budget: '', timeline: '', name: '', email: '', phone: '', company: '', consent: false });
   const [err, setErr] = useState('');
@@ -70,7 +71,7 @@ export default function Quote() {
           <p className="mt-5 text-lg leading-relaxed text-forest/75">Thanks, {f.name.split(' ')[0]}. We've emailed you a copy. Someone from our {f.service && f.service !== 'Not sure yet' ? f.service : ''} team will reply within two working days, usually with a few questions and a rough plan.</p>
           <div className="mt-10 flex flex-wrap gap-3">
             {settings.scheduling_url && <a href={settings.scheduling_url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-forest px-6 py-3 font-semibold text-ivory">Book an intro call now</a>}
-            <Link to="/portfolio" className="rounded-full bg-white px-6 py-3 font-semibold hover:bg-sage">See our work meanwhile</Link>
+            <Link to="/work" className="rounded-full bg-white px-6 py-3 font-semibold hover:bg-sage">See our work meanwhile</Link>
           </div>
         </Container>
       </section>
@@ -106,7 +107,7 @@ export default function Quote() {
               <fieldset>
                 <legend className="font-display text-2xl font-semibold">What do you need?</legend>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {[...services.map((s) => ({ v: s.title, d: s.summary, icon: s.icon })), { v: 'Not sure yet', d: "Describe the problem and we'll suggest where to start.", icon: 'spark' }].map((o) => (
+                  {[...pickable(services).map((s) => ({ v: s.title, d: s.summary, icon: s.icon })), { v: 'Not sure yet', d: "Describe the problem and we'll suggest where to start.", icon: 'spark' }].map((o) => (
                     <label key={o.v} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition ${f.service === o.v ? 'border-citrus bg-citrus/5' : 'border-forest/10 hover:border-forest/30'}`}>
                       <input type="radio" name="service" value={o.v} checked={f.service === o.v} onChange={() => set('service', o.v)} className="sr-only" />
                       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${f.service === o.v ? 'bg-citrus text-forest' : 'bg-sage text-forest'}`}><Icon name={o.icon} className="h-4 w-4" /></span>

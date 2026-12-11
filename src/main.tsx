@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/inter';
 import './index.css';
@@ -26,6 +26,12 @@ const Admin = lazy(() => import('./pages/Admin'));
 
 const blank = <div className="min-h-screen" />;
 
+/** Old /work addresses forward to /work. */
+function OldProject() {
+  const { slug = '' } = useParams();
+  return <Navigate to={`/work/${slug}`} replace />;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
@@ -39,8 +45,11 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="about" element={<About />} />
                 <Route path="services" element={<Services />} />
                 <Route path="services/:slug" element={<ServicePage />} />
-                <Route path="portfolio" element={<Portfolio />} />
-                <Route path="portfolio/:slug" element={<ProjectPage />} />
+                <Route path="services/:parent/:slug" element={<ServicePage />} />
+                <Route path="work" element={<Portfolio />} />
+                <Route path="work/:slug" element={<ProjectPage />} />
+                <Route path="portfolio" element={<Navigate to="/work" replace />} />
+                <Route path="portfolio/:slug" element={<OldProject />} />
                 <Route path="insights" element={<Insights />} />
                 <Route path="insights/:slug" element={<PostPage />} />
                 <Route path="contact" element={<Contact />} />

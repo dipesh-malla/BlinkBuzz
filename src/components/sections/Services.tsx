@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom';
 import type { Service } from '../../lib/types';
-import { Btn, Dots, Orbit } from './shared';
+import { childrenOf, pillarDef, pillars, servicePath, shortName } from '../../lib/services';
+import { Dots, Orbit } from './shared';
 
 type C = { label: string; title: string; text: string; cta_label: string };
 
-// Card shapes in the bento grid: two wide cards, three mid cards, then two low cards.
-const shape = (i: number) => (i < 2 ? 'c-wide' : i < 5 ? 'c-mid' : 'c-low');
-
 export default function Services({ c, services }: { c: C; services: Service[] }) {
-  const list = services.filter((s) => s.grp !== 'rd').slice(0, 7);
+  const list = pillars(services);
   return (
     <section className="svc" id="services">
       <svg className="deco" style={{ right: -40, top: 40, width: 760, height: 760 }} viewBox="0 0 760 760" aria-hidden="true">
@@ -28,29 +26,31 @@ export default function Services({ c, services }: { c: C; services: Service[] })
             <div className="eyebrow">{c.label}</div>
             <h2>{c.title}</h2>
             <p>{c.text}</p>
-            <Btn to="/services">{c.cta_label}</Btn>
           </div>
         </div>
 
-        <div className="bento">
+        <div className="bento three">
           {list.map((s, i) => {
-            const n = String(i + 1).padStart(2, '0');
-            const img = s.image_url;
-            const k = shape(i);
+            // sub-pages first, topped up from the coverage list so every card floats about five names
+            const names = [...new Set([...childrenOf(services, s.slug).map(shortName), ...(pillarDef(s.slug)?.tags ?? [])])].slice(0, 5);
             return (
-              <Link key={s.slug} to={`/services/${s.slug}`} className={`card ${k}`}>
-                {k === 'c-wide' && img && <div className="vis"><img className="svimg" src={img} alt="" loading="lazy" /></div>}
-                {k === 'c-low' && img && <div className="ic"><img src={img} alt="" loading="lazy" /></div>}
+              <Link key={s.slug} to={servicePath(s)} className="card c-pill">
+                <div className="vis">
+                  {s.image_url && <img className="svimg" src={s.image_url} alt="" loading="lazy" />}
+                  <ul className="floats" aria-label={`Includes: ${names.join(', ')}`}>
+                    {names.map((n, j) => <li key={n} className={`f${j}`} style={{ animationDelay: `${(i * 0.7 + j * 0.9) % 4}s` }}>{n}</li>)}
+                  </ul>
+                </div>
                 <div className="txt">
-                  {k !== 'c-low' && <div className="num">{n}.</div>}
-                  <h3>{k === 'c-low' ? `${n}. ${s.title}` : s.title}</h3>
+                  <div className="num">{String(i + 1).padStart(2, '0')}.</div>
+                  <h3>{s.title}</h3>
                   <p>{s.summary}</p>
                 </div>
-                {k === 'c-mid' && img && <div className="vis"><img className="svimg" src={img} alt="" loading="lazy" /></div>}
                 <span className="go" aria-hidden="true">→</span>
               </Link>
             );
           })}
+          <Link to="/services" className="allsvc">{c.cta_label} <span aria-hidden="true">→</span></Link>
         </div>
       </div>
     </section>

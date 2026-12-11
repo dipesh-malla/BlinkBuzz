@@ -44,7 +44,11 @@ export type Settings = {
 export type Service = {
   id: string;
   slug: string;
-  grp: 'core' | 'specialist' | 'rd';
+  /** 'pillar' = one of the three main services; 'sub' = a page under one of them. Older rows used core/specialist/rd. */
+  grp: 'pillar' | 'sub' | 'core' | 'specialist' | 'rd';
+  /** slug of the main service this page sits under, or null for a main service */
+  parent: string | null;
+  gallery: string[];
   image_url?: string | null;
   title: string;
   summary: string;
@@ -88,6 +92,13 @@ export type Project = {
   url: string | null;
   image_url: string | null;
   status: 'live' | 'upcoming' | 'past';
+  industry: string;
+  team: string;
+  duration: string;
+  tools: string[];
+  steps: { title: string; text: string; image?: string }[];
+  quote: string;
+  quote_by: string;
   featured: boolean;
   sort_order: number;
   published: boolean;
@@ -185,3 +196,17 @@ export type Quote = {
 };
 
 export type PageSeo = { path: string; title: string; description: string; image_url: string | null };
+
+export type SiteEvent = {
+  id: string;
+  title: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  place: string;
+  description: string;
+  image_url: string | null;
+  url: string;
+  button_label: string;
+  published: boolean;
+  sort_order: number;
+};

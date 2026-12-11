@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import '../styles/home.css';
 import { useSiteContent } from '../lib/content';
 import { withDefaults, fallbackSections, type SectionKind } from '../lib/home';
@@ -78,8 +77,8 @@ export default function About() {
                 <h2 style={{ marginTop: 16 }}>Prayogya</h2>
                 <p>{pr.summary}</p>
                 <div className="acts">
-                  <Btn to={`/portfolio/${pr.slug}`}>Read the story</Btn>
-                  <Link to="/careers">Work or collaborate with us</Link>
+                  <Btn to={`/work/${pr.slug}`}>Read the story</Btn>
+                  {pr.url && <a href={pr.url} target="_blank" rel="noopener noreferrer">Visit {pr.url.replace(/^https?:\/\//, '')} ↗</a>}
                 </div>
               </div>
             </div>

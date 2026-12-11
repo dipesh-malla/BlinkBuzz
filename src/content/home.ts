@@ -28,7 +28,7 @@ export const audiences: Audience[] = [
     line: 'UI/UX and product design support that developers can build from.',
     detail: 'Research, flows, prototypes and design systems, handed over in files your developers can open.',
     services: ['product-design', 'ui-ux-design'],
-    cta: { label: 'See our design work', to: '/portfolio' },
+    cta: { label: 'See our design work', to: '/work' },
   },
   {
     key: 'people',

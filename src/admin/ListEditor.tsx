@@ -17,7 +17,7 @@ export type Field =
   | { key: string; label: string; type: 'heading' };
 
 type Props = {
-  table: 'services' | 'projects' | 'team_members' | 'posts' | 'testimonials' | 'faqs';
+  table: 'services' | 'projects' | 'team_members' | 'posts' | 'testimonials' | 'faqs' | 'events';
   title: string;
   hint: string;
   fields: Field[];
@@ -219,8 +219,10 @@ function RowForm({ row, fields, table, onSaved, onDelete, onError }: {
       if (f.type === 'rows') v = ((v as Record<string, string>[] | undefined) ?? []).filter((r) => Object.values(r).some((x) => String(x).trim()));
       if ((f.type === 'url' || f.type === 'image' || f.type === 'date') && v === '') v = null;
       if (f.key === 'slug') v = slugify(String(v ?? ''));
+      if (f.key === 'parent' && v === '') v = null;
       patch[f.key] = v;
     }
+    if (table === 'services' && 'parent' in patch) patch.grp = patch.parent ? 'sub' : 'pillar';
     const { data, error } = await supabase.from(table).update(patch).eq('id', row.id).select().single();
     setSaving(false);
     if (error) return onError(error.code === '23505' ? 'That web address (slug) is already used by another item.' : error.message);

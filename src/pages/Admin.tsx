@@ -9,7 +9,7 @@ import QuotesView from '../admin/QuotesView';
 import SubscribersView from '../admin/SubscribersView';
 import SeoAdmin from '../admin/SeoAdmin';
 import IntegrationsCard from '../admin/IntegrationsCard';
-import { InsightsAdmin, ServicesAdmin, TeamAdmin, WorkAdmin } from '../admin/editors';
+import { EventsAdmin, InsightsAdmin, ServicesAdmin, TeamAdmin, WorkAdmin } from '../admin/editors';
 import { FaqsAdmin, TestimonialsAdmin } from '../admin/content';
 import AdminShell, { PageTop, card, type NavGroup } from '../admin/AdminShell';
 import Dashboard from '../admin/Dashboard';
@@ -82,6 +82,7 @@ function AdminApp({ session }: { session: Session }) {
       { to: '/admin/pages', label: 'Pages and site text', icon: 'pages' },
       { to: '/admin/services', label: 'Services', icon: 'svc', badge: counts.services },
       { to: '/admin/work', label: 'Work and case studies', icon: 'work' },
+      { to: '/admin/events', label: 'Events', icon: 'cal' },
       { to: '/admin/testimonials', label: 'Testimonials', icon: 'quote' },
       { to: '/admin/faqs', label: 'FAQs', icon: 'faq', badge: counts.faqs },
       { to: '/admin/insights', label: 'Insights', icon: 'ins' },
@@ -110,6 +111,7 @@ function AdminApp({ session }: { session: Session }) {
         <Route path="pages" element={wrap('Website', 'Pages and site text', <SettingsEditor />)} />
         <Route path="services" element={wrap('Website', 'Services', <ServicesAdmin />)} />
         <Route path="work" element={wrap('Website', 'Work and case studies', <WorkAdmin />)} />
+        <Route path="events" element={wrap('Website', 'Events', <EventsAdmin />)} />
         <Route path="testimonials" element={wrap('Website', 'Testimonials', <TestimonialsAdmin />)} />
         <Route path="faqs" element={wrap('Website', 'FAQs', <FaqsAdmin />)} />
         <Route path="insights" element={wrap('Website', 'Insights', <InsightsAdmin />)} />

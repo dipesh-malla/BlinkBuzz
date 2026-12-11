@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { findService, pathFor } from '../../lib/services';
 import { Link } from 'react-router-dom';
 import type { Faq as FaqT, Service } from '../../lib/types';
 import { Btn, Chip, Orbit, Lines } from './shared';
@@ -15,7 +16,7 @@ export default function Faq({ c, faqs, services }: { c: C; faqs: FaqT[]; service
   const [cat, setCat] = useState<string | null>(null);
   const shown = (cat ? faqs.filter((f) => f.category === cat) : home).slice(0, 8);
   const [open, setOpen] = useState<string | null | undefined>(undefined); // undefined = first one open
-  const titleOf = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
+  const titleOf = (slug: string) => findService(services, slug)?.title ?? slug;
   if (!faqs.length) return null;
   return (
     <section className="faqs" id="faq">
@@ -50,7 +51,7 @@ export default function Faq({ c, faqs, services }: { c: C; faqs: FaqT[]; service
                   {isOpen && (
                     <div className="ans" id={`faq-${f.id}`}>
                       {f.answer.split('\n').filter(Boolean).map((p, i) => <p key={i} style={i ? { marginTop: 10 } : undefined}>{p}</p>)}
-                      {f.links.length > 0 && <div className="links">{f.links.map((l) => <Link key={l} to={`/services/${l}`}>{titleOf(l)}</Link>)}</div>}
+                      {f.links.length > 0 && <div className="links">{f.links.map((l) => <Link key={l} to={pathFor(services, l)}>{titleOf(l)}</Link>)}</div>}
                     </div>
                   )}
                 </div>
