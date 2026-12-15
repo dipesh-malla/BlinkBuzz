@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseReady } from '../lib/supabase';
 import Logo from '../components/Logo';
@@ -21,11 +21,25 @@ export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  // true after opening the link in a password-reset email: show "choose a new password" first
+  const [recovering, setRecovering] = useState(() => window.location.hash.includes('type=recovery'));
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     document.title = 'Admin · BlinkBuzz';
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data }) => {
+      // a session left open in a closed tab past the idle limit is ended on return
+      if (data.session && idleTooLong()) {
+        supabase.auth.signOut();
+        setNotice('You were signed out after 30 minutes without activity.');
+        setSession(null);
+      } else setSession(data.session);
+    });
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'PASSWORD_RECOVERY') setRecovering(true);
+      if (e === 'SIGNED_IN') markActive();
+      setSession(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -48,7 +62,8 @@ export default function Admin() {
   }, [session]);
 
   if (!supabaseReady) return <Shell><p className="text-moss">Supabase isn't configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.</p></Shell>;
-  if (!session) return <Shell><Login /></Shell>;
+  if (recovering && session) return <Shell><NewPassword onDone={() => { setRecovering(false); window.history.replaceState(null, '', '/admin'); }} /></Shell>;
+  if (!session) return <Shell><Login notice={notice} /></Shell>;
   if (checking) return <Shell><p className="text-moss">Checking access…</p></Shell>;
   if (!isAdmin)
     return (
@@ -60,7 +75,62 @@ export default function Admin() {
       </Shell>
     );
 
-  return <AdminApp session={session} />;
+  return (
+    <>
+      <IdleTimeout onTimeout={() => setNotice('You were signed out after 30 minutes without activity.')} />
+      <AdminApp session={session} />
+    </>
+  );
+}
+
+/* ---------- idle timeout ---------- */
+const IDLE_MS = 30 * 60 * 1000; // sign out after 30 minutes without activity
+const WARN_MS = 60 * 1000; // show a warning for the last minute
+const LAST = 'bb-admin-last-active';
+const now = () => Date.now();
+function markActive() {
+  try { localStorage.setItem(LAST, String(now())); } catch { /* private mode: timer still runs in this tab */ }
+}
+function lastActive() {
+  try { return Number(localStorage.getItem(LAST)) || 0; } catch { return 0; }
+}
+const idleTooLong = () => { const t = lastActive(); return t > 0 && now() - t > IDLE_MS; };
+
+/** Signs the admin out after 30 idle minutes. Activity in any open admin tab counts, so a second tab doesn't log you out. */
+function IdleTimeout({ onTimeout }: { onTimeout: () => void }) {
+  const [left, setLeft] = useState<number | null>(null);
+  const last = useRef(0);
+  const done = useRef(onTimeout);
+  done.current = onTimeout;
+  useEffect(() => {
+    if (!lastActive()) markActive();
+    const bump = () => {
+      // write at most every 5 s so typing doesn't hammer storage
+      if (now() - last.current > 5000) { last.current = now(); markActive(); }
+    };
+    const evs = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'focus'] as const;
+    evs.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    const t = window.setInterval(() => {
+      const rest = IDLE_MS - (now() - (lastActive() || now()));
+      if (rest <= 0) {
+        window.clearInterval(t);
+        supabase.auth.signOut();
+        done.current();
+      } else setLeft(rest <= WARN_MS ? Math.ceil(rest / 1000) : null);
+    }, 1000);
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, bump));
+      window.clearInterval(t);
+    };
+  }, []);
+  if (left === null) return null;
+  return (
+    <div role="alertdialog" aria-live="assertive" className="fixed inset-x-0 bottom-6 z-[90] mx-auto w-[min(92vw,420px)] rounded-2xl bg-night p-5 text-ivory shadow-2xl">
+      <p className="font-semibold">Still there?</p>
+      <p className="mt-1 text-sm text-ivory/75">For security you'll be signed out in {left} seconds. Unsaved changes will be lost.</p>
+      <button type="button" autoFocus onClick={() => { last.current = now(); markActive(); setLeft(null); }} className="mt-4 rounded-full bg-citrus px-5 py-2 text-sm font-semibold text-night">Stay signed in</button>
+    </div>
+  );
 }
 
 function AdminApp({ session }: { session: Session }) {
@@ -159,32 +229,90 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Login() {
+const RESET_URL = `${window.location.origin}/admin`;
+
+function explain(msg: string) {
+  if (/invalid login credentials/i.test(msg)) return 'That email and password don’t match an admin account. Check for typos, or reset your password below.';
+  if (/email not confirmed/i.test(msg)) return 'This email hasn’t been confirmed yet. Open the confirmation email from Supabase first.';
+  if (/rate limit|too many/i.test(msg)) return 'Too many attempts. Wait a few minutes and try again.';
+  if (/failed to fetch|network/i.test(msg)) return 'Can’t reach the server. Check your connection and try again.';
+  return msg;
+}
+
+function Login({ notice }: { notice?: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [mode, setMode] = useState<'in' | 'forgot'>('in');
+  const [sent, setSent] = useState('');
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     setBusy(true);
     setErr('');
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(d.get('email')),
-      password: String(d.get('password')),
-    });
+    const email = String(d.get('email')).trim().toLowerCase();
+    if (mode === 'forgot') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: RESET_URL });
+      setBusy(false);
+      if (error) setErr(explain(error.message));
+      else setSent(email);
+      return;
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password: String(d.get('password')) });
     setBusy(false);
-    if (error) setErr(error.message);
+    if (error) setErr(explain(error.message));
   }
+
+  if (sent)
+    return (
+      <div className="space-y-3">
+        <h1 className="font-display text-2xl font-bold">Check your email</h1>
+        <p className="text-sm text-moss">If {sent} is an admin account, a link to choose a new password is on its way. It can take a minute, and may land in spam.</p>
+        <button type="button" onClick={() => { setSent(''); setMode('in'); }} className="text-sm font-semibold text-citrus-dark underline">Back to sign in</button>
+      </div>
+    );
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-bold">Admin sign in</h1>
+      <h1 className="font-display text-2xl font-bold">{mode === 'in' ? 'Admin sign in' : 'Reset your password'}</h1>
+      {notice && mode === 'in' && <p className="rounded-xl bg-sage px-4 py-3 text-sm">{notice}</p>}
+      {mode === 'forgot' && <p className="text-sm text-moss">Enter your admin email and we’ll send a link to choose a new password.</p>}
       <input name="email" type="email" required placeholder="Email" autoComplete="username" className="field" />
-      <input name="password" type="password" required placeholder="Password" autoComplete="current-password" className="field" />
+      {mode === 'in' && <input name="password" type="password" required placeholder="Password" autoComplete="current-password" className="field" />}
       {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
       <button disabled={busy} className="w-full rounded-full bg-citrus py-3 font-semibold text-night hover:bg-citrus-dark disabled:opacity-60">
-        {busy ? 'Signing in…' : 'Sign in'}
+        {busy ? (mode === 'in' ? 'Signing in…' : 'Sending…') : mode === 'in' ? 'Sign in' : 'Send reset link'}
       </button>
+      <button type="button" onClick={() => { setMode(mode === 'in' ? 'forgot' : 'in'); setErr(''); }} className="block text-sm font-semibold text-citrus-dark underline">
+        {mode === 'in' ? 'Forgot password?' : 'Back to sign in'}
+      </button>
+    </form>
+  );
+}
+
+function NewPassword({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const p1 = String(d.get('p1'));
+    if (p1.length < 10) return setErr('Use at least 10 characters.');
+    if (p1 !== String(d.get('p2'))) return setErr('The two passwords don’t match.');
+    setBusy(true);
+    setErr('');
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    setBusy(false);
+    if (error) setErr(explain(error.message));
+    else { markActive(); onDone(); }
+  }
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <h1 className="font-display text-2xl font-bold">Choose a new password</h1>
+      <input name="p1" type="password" required placeholder="New password (10+ characters)" autoComplete="new-password" className="field" />
+      <input name="p2" type="password" required placeholder="Type it again" autoComplete="new-password" className="field" />
+      {err && <p className="text-sm text-red-700" role="alert">{err}</p>}
+      <button disabled={busy} className="w-full rounded-full bg-citrus py-3 font-semibold text-night hover:bg-citrus-dark disabled:opacity-60">{busy ? 'Saving…' : 'Save and continue'}</button>
     </form>
   );
 }

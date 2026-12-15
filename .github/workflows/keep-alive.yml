@@ -1,17 +1,25 @@
 # Supabase pauses Free projects after about a week with little activity.
-# This reads one public row every 3 days so the company backend stays awake.
+# Once a day this calls the keepalive function, which reads and writes one database row
+# (real activity), then also reads one public row as a backup.
+# You can run it by hand from Actions → "Keep Supabase awake" → Run workflow.
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: '41 4 */3 * *'
+    - cron: '17 3 * * *' # every day, 03:17 UTC (09:02 in Nepal)
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Query Supabase
+      - name: Call keepalive function
+        run: |
+          curl -sS -f -X POST "${{ secrets.VITE_SUPABASE_URL }}/functions/v1/keepalive" \
+            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
+      - name: Read one public row (backup)
+        if: always()
         run: |
           curl -sS -f "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/site_settings?select=id&limit=1" \
             -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
